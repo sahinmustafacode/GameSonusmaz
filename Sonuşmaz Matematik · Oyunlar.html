@@ -1,0 +1,1304 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sonuşmaz Matematik · Oyunlar</title>
+<meta name="claude:search" content="Sonuşmaz Matematik oyun merkezi: Türkçe matematik oyunları bir arada. Günlük özet ve seri sayacı, harf çemberi bilgi yarışması, Kenken sayı bulmacası, Sayı Avı (Countdown tarzı), Matematik Wordle (denklem tahmini), Matematik Çarkı ve harfli çengel bulmaca. Günlük ve rastgele bulmacalar, istatistikler.">
+<style>
+:root{--bg:#f6f3ec;--ink:#14213d;--mute:#6b7280;--card:#fffdf8;--line:#d9d3c5;--acc:#e07a1f;--ok:#2a7f62;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1726;--ink:#eef1f6;--mute:#9aa6b8;--card:#16233a;--line:#34456a;--acc:#f0933e;--ok:#3fae8a}}
+:root[data-theme="dark"]{--bg:#0e1726;--ink:#eef1f6;--mute:#9aa6b8;--card:#16233a;--line:#34456a;--acc:#f0933e;--ok:#3fae8a}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{max-width:560px;margin:0 auto;padding:12px 12px 0}
+.brand{font-size:.8rem;font-weight:700;letter-spacing:.12em;color:var(--acc);text-align:center}
+nav{display:flex;gap:8px;overflow-x:auto;padding:10px 2px 6px;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav a{flex:0 0 auto;text-decoration:none;color:var(--ink);font-weight:600;font-size:.9rem;padding:9px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);white-space:nowrap}
+nav a.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.game[hidden]{display:none}
+.home{max-width:560px;margin:0 auto;padding:10px 12px 28px}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:14px;margin:10px 0}
+.streak{text-align:center}
+.streak .big{font-size:2.6rem;font-weight:800;color:var(--acc);line-height:1.1}
+.streak .lab{color:var(--mute);font-size:.9rem}
+.card h2{margin:0 0 8px;font-size:1rem}
+.dg{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line)}
+.dg:first-of-type{border-top:0}
+.dg .nm{flex:1;font-weight:600}
+.dg .st{color:var(--ok);font-weight:700;font-size:.9rem}
+.hb{font:inherit;font-size:.85rem;font-weight:600;padding:7px 14px;border-radius:999px;border:1.5px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.hb.p{background:var(--acc);border-color:var(--acc);color:#fff}
+.tbl{display:grid;grid-template-columns:1fr auto auto;gap:6px 14px;font-size:.9rem}
+.tbl .h{color:var(--mute);font-size:.78rem;font-weight:700}
+.tbl .n{text-align:right}
+.row2{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:6px}
+</style>
+</head>
+<body>
+<header><div class="brand">SONUŞMAZ MATEMATİK · OYUNLAR</div><nav id="nav"><a href="#bugun" data-k="bugun"><span>📅</span> Bugün</a><a href="#harf" data-k="harf"><span>🔤</span> Harf Çemberi</a><a href="#kenken" data-k="kenken"><span>🔢</span> Kenken</a><a href="#sayi" data-k="sayi"><span>🎯</span> Sayı Avı</a><a href="#wordle" data-k="wordle"><span>🟩</span> Wordle</a><a href="#cark" data-k="cark"><span>🎡</span> Çark</a><a href="#cengel" data-k="cengel"><span>🧩</span> Çengel</a></nav></header>
+<div id="stage"><div class="game" id="g-bugun" hidden></div><div class="game" id="g-harf" hidden></div><div class="game" id="g-kenken" hidden></div><div class="game" id="g-sayi" hidden></div><div class="game" id="g-wordle" hidden></div><div class="game" id="g-cark" hidden></div><div class="game" id="g-cengel" hidden></div></div>
+<template id="tpl-harf"><style>
+:host{--bg:#f6f3ec;--ink:#14213d;--mute:#6b7280;--card:#fffdf8;--line:#d9d3c5;--acc:#e07a1f;--ok:#2a7f62;--pas:#b8b2a3;
+box-sizing:border-box;}
+@media (prefers-color-scheme:dark){:host{--bg:#0e1726;--ink:#eef1f6;--mute:#9aa6b8;--card:#16233a;--line:#2a3a56;--acc:#f0933e;--ok:#3fae8a;--pas:#4a5a76}}
+:host([data-theme="dark"]){--bg:#0e1726;--ink:#eef1f6;--mute:#9aa6b8;--card:#16233a;--line:#2a3a56;--acc:#f0933e;--ok:#3fae8a;--pas:#4a5a76}
+*{box-sizing:border-box}
+:host{display:block;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:560px;margin:0 auto;padding:16px 14px 28px;text-align:center}
+h1{font-size:1.5rem;margin:8px 0 2px;letter-spacing:-.02em}
+.sub{color:var(--mute);margin:0 0 12px;font-size:.95rem}
+.wheel{position:relative;width:min(100%,520px);aspect-ratio:1;margin:0 auto}
+.ring{position:absolute;inset:7%;border-radius:50%;background:var(--card);border:1.5px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12% 11% 9%;gap:8px}
+.node{position:absolute;width:9.4%;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:clamp(.7rem,3.4vw,1.05rem);background:var(--card);border:1.5px solid var(--line);color:var(--ink);transition:background .25s,color .25s,transform .25s}
+.node.ok{background:var(--ok);color:#fff;border-color:var(--ok)}
+.node.pas{background:var(--pas);color:#fff;border-color:var(--pas)}
+.node.cur{background:var(--acc);color:#fff;border-color:var(--acc);transform:translate(-50%,-50%) scale(1.25)}
+.big{width:52px;height:52px;border-radius:50%;background:var(--acc);color:#fff;font-weight:800;font-size:1.6rem;display:flex;align-items:center;justify-content:center}
+.q{font-size:clamp(1rem,4.6vw,1.35rem);line-height:1.3;font-weight:600;margin:0}
+.hint{color:var(--mute);letter-spacing:.2em;font-size:.95rem;min-height:1.2em}
+input{width:100%;max-width:240px;font:inherit;font-size:1.05rem;text-align:center;padding:9px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);outline:none}
+input:focus{border-color:var(--acc)}
+.shake{animation:sh .35s}
+@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+button{font:inherit;font-size:.9rem;font-weight:600;padding:8px 14px;border-radius:999px;border:1.5px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+button.p{background:var(--acc);border-color:var(--acc);color:#fff}
+.cnt{position:absolute;left:0;right:0;bottom:11%;color:var(--mute);font-weight:600;font-size:.9rem}
+.msg{min-height:1.3em;font-size:.9rem;color:var(--mute);margin-top:10px}
+.end h2{margin:6px 0}
+.end p{margin:4px 0}
+
+button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.ring .row{margin-top:4px}
+</style>
+<main>
+<h1>Matematikte 27 Harf</h1>
+<p class="sub" id="sub">Kaçını bileceksin?</p>
+<div class="row" style="margin-bottom:6px"><button id="l0" class="on">Karışık</button><button id="l1">İlkokul</button><button id="l2">Ortaokul</button><button id="l3">Lise</button></div>
+<div class="row" style="margin-bottom:10px"><button id="daily">Günün seti</button><button id="rand" class="on">Rastgele</button></div>
+<div class="wheel" id="wheel">
+<div class="ring" id="ring"></div>
+<div class="cnt" id="cnt"></div>
+</div>
+<div class="msg" id="msg"></div>
+<p class="sub" style="margin-top:14px;font-size:.8rem">@sonusmazmatematik</p>
+</main>
+</template><template id="tpl-kenken"><style>
+:host{--bg:#f6f3ec;--ink:#14213d;--mute:#6b7280;--card:#fffdf8;--line:#cfc8b8;--acc:#e07a1f;--ok:#2a7f62;--bad:#d64535;--sel:#fde6c8;
+box-sizing:border-box;}
+@media (prefers-color-scheme:dark){:host{--bg:#0e1726;--ink:#eef1f6;--mute:#9aa6b8;--card:#16233a;--line:#34456a;--acc:#f0933e;--ok:#3fae8a;--bad:#ff6b5b;--sel:#3a3350}}
+:host([data-theme="dark"]){--bg:#0e1726;--ink:#eef1f6;--mute:#9aa6b8;--card:#16233a;--line:#34456a;--acc:#f0933e;--ok:#3fae8a;--bad:#ff6b5b;--sel:#3a3350}
+*{box-sizing:border-box}
+:host{display:block;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:480px;margin:0 auto;padding:14px 14px 28px;text-align:center}
+h1{font-size:1.4rem;margin:6px 0 2px;letter-spacing:-.02em}
+.sub{color:var(--mute);margin:0 0 10px;font-size:.9rem}
+.row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:8px 0}
+button{font:inherit;font-size:.9rem;font-weight:600;padding:8px 14px;border-radius:999px;border:1.5px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+button.on,button.p{background:var(--acc);border-color:var(--acc);color:#fff}
+#grid{display:grid;width:100%;aspect-ratio:1;margin:10px auto;background:var(--card);border:3px solid var(--ink);user-select:none;-webkit-user-select:none}
+.c{min-width:0;min-height:0;overflow:hidden;position:relative;display:flex;align-items:center;justify-content:center;font-size:var(--fs,1.7rem);font-weight:600;color:var(--ink);cursor:pointer;border-style:solid;border-color:var(--line)}
+.c.s{background:var(--sel)}
+.c.x{color:var(--bad)}
+.c.w{background:rgba(214,69,53,.22)}
+.c.g{background:rgba(224,122,31,.14);color:var(--acc);font-weight:800}
+.lab{position:absolute;left:4px;top:2px;font-size:.68rem;font-weight:700;color:var(--ink);line-height:1}
+.pad button{min-width:44px;font-size:1.05rem;padding:10px 0}
+.msg{min-height:1.4em;font-weight:600;margin-top:6px}
+.msg.ok{color:var(--ok)}
+</style>
+<main>
+  <h1>Kenken</h1>
+  <p class="sub">Her satır ve sütunda sayılar bir kez kullanılır. Kalın çizgili kafesteki sayılar, köşedeki işlemi sağlamalı.</p>
+  <div class="row"><button id="daily">Günün bulmacası</button><button id="rand" class="on">Rastgele</button></div>
+  <div class="row" id="sizes"></div>
+  <div id="grid"></div>
+  <div class="row pad" id="pad"></div>
+  <div class="row">
+    <button id="undo">Geri al</button><button id="chk">Kontrol</button><button id="hint">İpucu</button><button class="p" id="share" style="display:none">Paylaş</button><button class="p" id="new">Yeni</button>
+  </div>
+  <div class="msg" id="msg"></div>
+  <p class="sub" style="font-size:.8rem">@sonusmazmatematik</p>
+</main>
+</template><template id="tpl-sayi"><style>
+:host{--bg:#f6f3ec;--ink:#14213d;--mute:#6b7280;--card:#fffdf8;--line:#d9d3c5;--acc:#e07a1f;--ok:#2a7f62;--bad:#d64535;--sel:#fde6c8;
+box-sizing:border-box;}
+@media (prefers-color-scheme:dark){:host{--bg:#0e1726;--ink:#eef1f6;--mute:#9aa6b8;--card:#16233a;--line:#34456a;--acc:#f0933e;--ok:#3fae8a;--bad:#ff6b5b;--sel:#3a3350}}
+:host([data-theme="dark"]){--bg:#0e1726;--ink:#eef1f6;--mute:#9aa6b8;--card:#16233a;--line:#34456a;--acc:#f0933e;--ok:#3fae8a;--bad:#ff6b5b;--sel:#3a3350}
+*{box-sizing:border-box}
+:host{display:block;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:480px;margin:0 auto;padding:14px 14px 28px;text-align:center}
+h1{font-size:1.4rem;margin:6px 0 2px;letter-spacing:-.02em}
+.sub{color:var(--mute);margin:0 0 10px;font-size:.9rem}
+.row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0}
+button{font:inherit;font-size:.9rem;font-weight:600;padding:8px 14px;border-radius:999px;border:1.5px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+button.on,button.p{background:var(--acc);border-color:var(--acc);color:#fff}
+.target{margin:8px auto;padding:10px 0;width:70%;border-radius:18px;background:var(--acc);color:#fff;font-size:3rem;font-weight:800;letter-spacing:.02em}
+.target small{display:block;font-size:.75rem;font-weight:600;opacity:.9;letter-spacing:.08em}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}
+.tile{padding:16px 0;font-size:1.7rem;font-weight:700;border-radius:16px;background:var(--card);border:2px solid var(--line);color:var(--ink)}
+.tile.s{background:var(--sel);border-color:var(--acc)}
+.tile.hit{border-color:var(--ok);color:var(--ok)}
+.ops button{width:56px;height:56px;border-radius:50%;font-size:1.5rem;padding:0}
+.ops button.on{background:var(--acc)}
+.log{text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:8px 14px;margin:10px 0;min-height:52px;font-size:1rem;line-height:1.7}
+.log:empty::before{content:"Yaptığın işlemler burada görünecek.";color:var(--mute);font-size:.9rem}
+.msg{min-height:1.4em;font-weight:700}
+.msg.ok{color:var(--ok)}.msg.bad{color:var(--bad)}
+.tile.shake{animation:sh .3s}
+@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+</style>
+<main>
+  <h1>Sayı Avı</h1>
+  <p class="sub">Altı sayıyı dört işlemle birleştirip hedefe ulaş. İki sayı seç, işlemi seç, sonuç yeni sayı olur. Her sayı bir kez kullanılır.</p>
+  <div class="row"><button id="daily">Günün oyunu</button><button id="rand" class="on">Rastgele</button></div>
+  <div class="target"><small>HEDEF</small><span id="t">---</span></div>
+  <div class="tiles" id="tiles"></div>
+  <div class="row ops" id="ops"></div>
+  <div class="msg" id="msg"></div>
+  <div class="log" id="log"></div>
+  <div class="row"><button id="undo">Geri al</button><button id="reset">Sıfırla</button><button id="show">Çözümü göster</button><button class="p" id="fin">Bitir</button><button class="p" id="share" style="display:none">Paylaş</button><button class="p" id="new">Yeni oyun</button></div>
+  <div class="log" id="sol" style="display:none"></div>
+  <p class="sub" style="font-size:.8rem">@sonusmazmatematik</p>
+</main>
+</template><template id="tpl-wordle"><style>
+:host{--bg:#f6f3ec;--ink:#14213d;--mute:#6b7280;--card:#fffdf8;--line:#d9d3c5;--acc:#e07a1f;--g:#2a7f62;--y:#c9951a;--n:#7b8394;
+box-sizing:border-box;}
+@media (prefers-color-scheme:dark){:host{--bg:#0e1726;--ink:#eef1f6;--mute:#9aa6b8;--card:#16233a;--line:#34456a;--acc:#f0933e;--g:#2f9a77;--y:#b8861a;--n:#4a5670}}
+:host([data-theme="dark"]){--bg:#0e1726;--ink:#eef1f6;--mute:#9aa6b8;--card:#16233a;--line:#34456a;--acc:#f0933e;--g:#2f9a77;--y:#b8861a;--n:#4a5670}
+*{box-sizing:border-box}
+:host{display:block;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:460px;margin:0 auto;padding:14px 12px 28px;text-align:center}
+h1{font-size:1.4rem;margin:6px 0 2px;letter-spacing:-.02em}
+.sub{color:var(--mute);margin:0 0 8px;font-size:.88rem}
+.row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:8px 0}
+button{font:inherit;font-weight:600;border:1.5px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;border-radius:10px}
+.top button{font-size:.9rem;padding:8px 14px;border-radius:999px}
+button.on,button.p{background:var(--acc);border-color:var(--acc);color:#fff}
+#board{display:grid;gap:5px;margin:10px auto;width:100%}
+.r{display:grid;grid-template-columns:repeat(8,1fr);gap:5px}
+.t{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:clamp(1.2rem,6vw,1.7rem);font-weight:700;border:2px solid var(--line);border-radius:8px;background:var(--card)}
+.t.f{border-color:var(--mute)}
+.t.g,.t.y,.t.n{color:#fff;border-color:transparent}
+.t.g{background:var(--g)}.t.y{background:var(--y)}.t.n{background:var(--n)}
+.kb{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.kr{display:flex;gap:5px;justify-content:center}
+.k{flex:1;max-width:44px;height:50px;font-size:1.15rem;padding:0;background:var(--card)}
+.k.w{max-width:64px;font-size:.85rem}
+.k.g,.k.y,.k.n{color:#fff;border-color:transparent}
+.k.g{background:var(--g)}.k.y{background:var(--y)}.k.n{background:var(--n)}
+.msg{min-height:1.5em;font-weight:700;margin:6px 0}
+.shake{animation:sh .3s}
+@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+</style>
+<main>
+  <h1>Matematik Wordle</h1>
+  <p class="sub">Gizli denklem, = işareti dahil 8 karakter (örnek: 12+35=47). 6 denemede bul. Her tahmin doğru bir denklem olmalı.</p>
+  <div class="row top"><button id="daily">Günün denklemi</button><button id="rand" class="on">Rastgele</button></div>
+  <div id="board"></div>
+  <div class="msg" id="msg"></div>
+  <div class="row top"><button id="share" style="display:none" class="p">Sonucu kopyala</button><button id="new" style="display:none" class="p">Yeni oyun</button></div>
+  <div class="kb" id="kb"></div>
+  <p class="sub" style="margin-top:14px;font-size:.8rem">Yeşil: doğru yerde · Sarı: denklemde var ama yeri yanlış · Gri: denklemde yok<br>@sonusmazmatematik</p>
+</main>
+</template><template id="tpl-cark"><style>
+:host{--bg:#f6f3ec;--ink:#14213d;--mute:#6b7280;--card:#fffdf8;--line:#d9d3c5;--acc:#e07a1f;--ok:#2a7f62;--bad:#d64535;
+box-sizing:border-box;}
+@media (prefers-color-scheme:dark){:host{--bg:#0e1726;--ink:#eef1f6;--mute:#9aa6b8;--card:#16233a;--line:#34456a;--acc:#f0933e;--ok:#3fae8a;--bad:#ff6b5b}}
+:host([data-theme="dark"]){--bg:#0e1726;--ink:#eef1f6;--mute:#9aa6b8;--card:#16233a;--line:#34456a;--acc:#f0933e;--ok:#3fae8a;--bad:#ff6b5b}
+*{box-sizing:border-box}
+:host{display:block;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:540px;margin:0 auto;padding:14px 12px 28px;text-align:center}
+h1{font-size:1.4rem;margin:6px 0 2px;letter-spacing:-.02em}
+.sub{color:var(--mute);margin:0 0 8px;font-size:.9rem}
+.row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:8px 0}
+button{font:inherit;font-size:.9rem;font-weight:600;padding:8px 14px;border-radius:999px;border:1.5px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+button.on,button.p{background:var(--acc);border-color:var(--acc);color:#fff}
+.wheel{position:relative;width:min(100%,520px);aspect-ratio:1;margin:0 auto}
+.ring{position:absolute;inset:8%;border-radius:50%;background:var(--card);border:1.5px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:11% 12%;gap:10px}
+.node{position:absolute;width:9.6%;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:clamp(.7rem,3.3vw,1.05rem);background:var(--card);border:1.5px solid var(--line);color:var(--ink);padding:0;cursor:pointer}
+.node.ok{background:var(--ok);border-color:var(--ok);color:#fff;cursor:default}
+.node.shake{animation:sh .3s;border-color:var(--bad)}
+@keyframes sh{25%{transform:translate(-50%,-50%) translateX(-6px)}75%{transform:translate(-50%,-50%) translateX(6px)}}
+.q{font-size:clamp(1.2rem,6vw,1.9rem);line-height:1.3;font-weight:700;margin:0}
+.lab{color:var(--mute);font-size:.85rem;font-weight:600}
+.stat{font-weight:700;margin:8px 0;min-height:1.4em}
+.stat.bad{color:var(--bad)}.stat.ok{color:var(--ok)}
+</style>
+<main>
+  <h1>Matematik Çarkı</h1>
+  <p class="sub">Ortadaki sorunun cevabı çemberdeki sayılardan biri. Doğru sayıya dokun.</p>
+  <div class="row"><button id="l0" class="on">Karışık</button><button id="l1">İlkokul</button><button id="l2">Ortaokul</button><button id="l3">Lise</button></div>
+  <div class="row"><button id="daily">Günün çarkı</button><button id="rand" class="on">Rastgele</button></div>
+  <div class="wheel" id="wheel"><div class="ring" id="ring"></div></div>
+  <div class="stat" id="stat"></div>
+  <div class="row"><button id="pass">Pas</button><button class="p" id="new">Yeni çark</button><button id="share" style="display:none" class="p">Sonucu kopyala</button></div>
+  <p class="sub" style="font-size:.8rem;margin-top:12px">@sonusmazmatematik</p>
+</main>
+</template><template id="tpl-cengel"><style>
+:host{--bg:#f6f3ec;--ink:#14213d;--mute:#6b7280;--card:#fffdf8;--line:#d9d3c5;--acc:#e07a1f;--ok:#2a7f62;--bad:#d64535;--sel:#fbd49b;--wd:#fdebd0;--blk:#14213d;
+box-sizing:border-box;}
+@media (prefers-color-scheme:dark){:host{--bg:#0e1726;--ink:#eef1f6;--mute:#9aa6b8;--card:#16233a;--line:#34456a;--acc:#f0933e;--ok:#3fae8a;--bad:#ff6b5b;--sel:#6b4a22;--wd:#2c3550;--blk:#060b14}}
+:host([data-theme="dark"]){--bg:#0e1726;--ink:#eef1f6;--mute:#9aa6b8;--card:#16233a;--line:#34456a;--acc:#f0933e;--ok:#3fae8a;--bad:#ff6b5b;--sel:#6b4a22;--wd:#2c3550;--blk:#060b14}
+*{box-sizing:border-box}
+:host{display:block;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:480px;margin:0 auto;padding:14px 12px 28px;text-align:center}
+h1{font-size:1.4rem;margin:6px 0 2px;letter-spacing:-.02em}
+.sub{color:var(--mute);margin:0 0 8px;font-size:.88rem}
+.row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:8px 0}
+button{font:inherit;font-size:.9rem;font-weight:600;padding:8px 14px;border-radius:999px;border:1.5px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+button.on,button.p{background:var(--acc);border-color:var(--acc);color:#fff}
+#grid{display:grid;width:100%;margin:10px auto;border:2px solid var(--blk);background:var(--blk);gap:1px;container-type:inline-size;user-select:none;-webkit-user-select:none}
+.c{position:relative;display:flex;align-items:center;justify-content:center;min-width:0;min-height:0;overflow:hidden;background:var(--card);color:var(--ink);font-weight:700;font-size:calc(var(--k)*1cqw);cursor:pointer}
+.c.b{background:var(--blk);cursor:default}
+.c.w{background:var(--wd)}
+.c.s{background:var(--sel)}
+.c.x{color:var(--bad)}
+.c .n{position:absolute;left:2px;top:1px;font-size:calc(var(--k)*.42cqw);font-weight:700;color:var(--mute);line-height:1}
+.clue{background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:8px 12px;margin:8px 0;font-size:.95rem;min-height:2.6em}
+.kb{display:flex;flex-direction:column;gap:6px;margin:8px 0}
+.kr{display:flex;gap:4px;justify-content:center}
+.k{flex:1;max-width:36px;height:46px;font-size:1.05rem;padding:0;border-radius:8px;background:var(--card)}
+.k.w{max-width:52px}
+.msg{min-height:1.4em;font-weight:700}
+.msg.ok{color:var(--ok)}
+.lists{display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:left;margin-top:12px}
+.lists h3{margin:0 0 4px;font-size:.85rem;letter-spacing:.08em;color:var(--acc)}
+.lists ol{list-style:none;margin:0;padding:0}
+.lists li{font-size:.82rem;line-height:1.3;padding:5px 6px;border-radius:8px;cursor:pointer;margin-bottom:2px}
+.lists li.on{background:var(--wd)}
+.lists li i{color:var(--mute);font-style:normal}
+</style>
+<main>
+<h1>Çengel Bulmaca</h1>
+<p class="sub">Soruları oku, harfleri kutulara yaz. Seçili kutuya tekrar dokunursan yön değişir (Yatay ↔ Dikey).</p>
+<div class="row"><button id="daily">Günün bulmacası</button><button id="rand" class="on">Rastgele</button></div>
+<div id="grid"></div>
+<div class="clue" id="clue"></div>
+<div class="kb" id="kb"></div>
+<div class="row"><button id="chk">Kontrol</button><button id="hint">İpucu</button><button class="p" id="share" style="display:none">Paylaş</button><button class="p" id="new">Yeni</button></div>
+<div class="msg" id="msg"></div>
+<div class="lists"><div><h3>YATAY</h3><ol id="la"></ol></div><div><h3>DİKEY</h3><ol id="ld"></ol></div></div>
+<p class="sub" style="margin-top:14px;font-size:.8rem">@sonusmazmatematik</p>
+</main>
+</template>
+<script>
+const NAMES={'harf': ['🔤', 'Harf Çemberi'], 'kenken': ['🔢', 'Kenken'], 'sayi': ['🎯', 'Sayı Avı'], 'wordle': ['🟩', 'Wordle'], 'cark': ['🎡', 'Çark'], 'cengel': ['🧩', 'Çengel']};
+const SM=window.SM={
+  mem:null, daily:{},
+  today(){return new Date().toLocaleDateString('sv-SE')},
+  get(){try{const v=localStorage.getItem('sm_v1');if(v)this.mem=JSON.parse(v)}catch(e){} return this.mem||{}},
+  save(s){this.mem=s;try{localStorage.setItem('sm_v1',JSON.stringify(s))}catch(e){}},
+  reg(k,f){this.daily[k]=f},
+  open(k,m){location.hash='#'+k; if(m==='daily'&&this.daily[k])setTimeout(()=>this.daily[k](),0)},
+  finish(k,o){
+    o=o||{}; const s=this.get(), t=this.today();
+    s.games=s.games||{}; s.days=s.days||{};
+    const d=s.days[t]=s.days[t]||{any:0,daily:[]};
+    if(o.daily&&d.daily.includes(k)){window.dispatchEvent(new Event('sm-update'));return}
+    const g=s.games[k]=s.games[k]||{p:0,w:0};
+    g.p++; if(o.win!==false)g.w++;
+    d.any++; if(o.daily)d.daily.push(k);
+    const ks=Object.keys(s.days).sort(); while(ks.length>200)delete s.days[ks.shift()];
+    this.save(s); window.dispatchEvent(new Event('sm-update'));
+  },
+  streak(){
+    const days=this.get().days||{}, key=x=>x.toLocaleDateString('sv-SE'); let n=0, d=new Date();
+    if(!(days[key(d)]&&days[key(d)].any>0))d.setDate(d.getDate()-1);
+    while(days[key(d)]&&days[key(d)].any>0){n++;d.setDate(d.getDate()-1)}
+    return n;
+  }
+};
+const GAMES={
+harf:function(ROOT){
+
+
+const SMx=window.SM||{reg(){},finish(){},today(){return new Date().toLocaleDateString('sv-SE')}};
+function mulberry(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function hash(s){let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
+/* ===== SORU HAVUZU: [soru, kabul edilen cevaplar...] — cevap o harfle başlamalı. Yeni soru eklemek için ilgili harfin listesine satır ekle. ===== */
+const POOL={
+A:[["İki ışının ortak başlangıç noktasında oluşturduğu şekil?","açı"],["1 ve kendisinden başka pozitif böleni olmayan, 1'den büyük sayı?","asal","asal sayı"],["Bir yüzeyin kapladığı yerin ölçüsü?","alan"],["Ardışık terimleri arasındaki fark sabit olan dizi?","aritmetik","aritmetik dizi"],["Su içindeki cismin kaldırma kuvvetini bulan Sirakuzalı bilgin?","arşimet","arsimet"]],
+B:[["Payı paydasından küçük olan kesir türü?","basit","basit kesir"],["Payı paydasından büyük ya da ona eşit olan kesir türü?","bileşik","bileşik kesir"],["Bölme işleminin sonucuna ne denir?","bölüm"],["Bir sayıyı tam bölen sayıya ne denir?","bölen"],["Sayılarda birler, onlar, yüzler gibi yerlerin genel adı?","basamak"]],
+C:[["Bilinmeyenli ifadelerle yapılan işlemleri inceleyen matematik dalı?","cebir"],["Doğru çizmek ve uzunluk ölçmek için kullanılan alet?","cetvel"],["Küp, silindir, küre gibi üç boyutlu şekillere ne denir?","cisim","geometrik cisim"],["Küme kuramının kurucusu olan Alman matematikçi?","cantor"],["Dik üçgende komşu dik kenarın hipotenüse oranını veren trigonometrik fonksiyon? (3 harf)","cos","kosinüs"]],
+Ç:[["Bir şeklin dış sınırının toplam uzunluğu?","çevre"],["Çemberin merkezinden geçen kirişe ne denir?","çap"],["Merkeze eşit uzaklıktaki noktaların oluşturduğu eğri?","çember"],["Çarpma işleminin sonucuna ne denir?","çarpım"],["Üç ya da daha fazla doğru parçasıyla çevrili kapalı şekil?","çokgen"],["Bir bütünün dörtte biri anlamına gelen sözcük?","çeyrek"]],
+D:[["90 derecelik açıya ne denir?","dik","dik açı"],["Dört kenarlı çokgenlerin genel adı?","dörtgen"],["Çemberin sınırladığı iç bölge?","daire"],["İki yönde sonsuza giden düz çizgi?","doğru"],["İçinde bilinmeyen bulunan eşitlik?","denklem"],["Açıyı ölçmede kullanılan en yaygın birim?","derece"],["Karşılıklı kenarları eşit ve dört açısı dik olan dörtgen?","dikdörtgen"]],
+E:[["2,718… sayısına adını veren İsviçreli matematikçi?","euler"],["Üç kenarı da eşit olan üçgen?","eşkenar","eşkenar üçgen"],["İki sayının en büyük ortak bölenine verilen kısa ad?","ebob"],["İki sayının en küçük ortak katına verilen kısa ad?","ekok"],["Bir şekli iki eş parçaya ayıran simetri doğrusu?","eksen","simetri ekseni"],["Bir kümeyi oluşturan her bir nesneye ne denir?","eleman"]],
+F:[["y = f(x) ile gösterilen, her x'e bir y eşleyen kavram?","fonksiyon"],["n! ile gösterilen, 1'den n'ye kadar sayıların çarpımı?","faktöriyel"],["1, 1, 2, 3, 5, 8, 13… dizisine adını veren İtalyan matematikçi?","fibonacci"],["Çıkarma işleminin sonucuna ne denir?","fark"],["“Son teoremi” ile ünlü Fransız matematikçi?","fermat"]],
+G:[["Nokta, doğru, açı ve şekilleri inceleyen matematik dalı?","geometri"],["1'den 100'e kadar sayıları çabucak toplamasıyla ünlü Alman matematikçi?","gauss"],["Bir fonksiyonun koordinat düzlemindeki görüntüsü?","grafik"],["Dik açı çizmeye yarayan üçgen biçimli alet?","gönye"]],
+H:[["Üç boyutlu bir cismin uzayda kapladığı yer?","hacim"],["Dik üçgende dik açının karşısındaki kenar?","hipotenüs"],["Cebirin kurucusu sayılan, “algoritma” sözcüğünün kaynağı Türk-İslam bilgini?","harezmi","harezmî","el-harezmi"],["Doğruluğu henüz kanıtlanmamış, sınanmak üzere ileri sürülen önerme?","hipotez"]],
+I:[["Başlangıç noktası olan ve bir yönde sonsuza giden doğru parçası?","ışın"],["Kareli kâğıt gibi, çizgilerin kesişimiyle oluşan ağ?","ızgara"],["Limiti olmayan ya da sonsuza giden dizi veya seriye ne denir?","ıraksak"]],
+İ:[["İki kenarı birbirine eşit olan üçgen?","ikizkenar","ikizkenar üçgen"],["Toplama, çıkarma, çarpma ve bölmenin ortak adı?","işlem"],["Yalnızca 0 ve 1 rakamlarını kullanan sayı sistemi?","ikili","ikili sistem"],["Kesir olarak yazılamayan, ondalık açılımı sonsuz ve tekrarsız sayılar?","irrasyonel","irrasyonel sayı"],["Verileri toplayıp yorumlayan matematik dalı?","istatistik"],["Eğri altında kalan alanı bulmada kullanılan kavram?","integral"]],
+K:[["Dört kenarı eşit, dört açısı dik olan dörtgen?","kare"],["Altı eş kare yüzü olan cisim?","küp"],["Bir bütünün eşit parçalarından birkaçını gösteren sayı?","kesir"],["Belirli özellikleri taşıyan nesnelerin topluluğu?","küme"],["Dörtgenin karşılıklı köşelerini birleştiren doğru parçası?","köşegen"],["Çokgeni çevreleyen doğru parçalarının her birine ne denir?","kenar"]],
+L:[["Üstel fonksiyonun tersi olan fonksiyon?","logaritma"],["Bir fonksiyonun bir noktaya yaklaşırken aldığı değeri inceleyen kavram?","limit"],["“dy/dx” gösterimini getiren, türev ve integralin kurucularından Alman bilgin?","leibniz"],["1000 mililitreye eşit hacim birimi?","litre"],["Öklid dışı geometrinin kurucularından Rus matematikçi?","lobaçevski","lobacevski","lobachevsky"]],
+M:[["Bir veri grubunda en çok tekrar eden değer?","mod"],["Küçükten büyüğe sıralanmış verilerin tam ortasındaki değer?","medyan","ortanca"],["Bir sayının sayı doğrusunda sıfıra olan uzaklığı?","mutlak değer","mutlak"],["Kendisi hariç bölenlerinin toplamı kendisine eşit olan sayı (6, 28 gibi)?","mükemmel","mükemmel sayı"],["1 000 000 sayısının adı?","milyon"],["Sayıların satır ve sütunlar halinde dizildiği tablo?","matris"],["Uzunluğun temel ölçü birimi?","metre"]],
+N:[["Boyutu olmayan, geometrinin en küçük birimi?","nokta"],["Sıfırdan küçük sayılara ne denir?","negatif"],["“Principia” kitabının yazarı İngiliz bilgin?","newton"],["Sayılarla ifade edilebilen veri türü?","nicel"],["Çan eğrisi biçimindeki ünlü olasılık dağılımı?","normal","normal dağılım"]],
+O:[["İki büyüklüğün bölümüyle yapılan karşılaştırma?","oran"],["İki oranın eşitliği?","orantı"],["Bir olayın gerçekleşme ihtimalinin sayısal ölçüsü?","olasılık"],["Sayıların toplamının sayı adedine bölümü?","ortalama","aritmetik ortalama"],["Paydası 10, 100, 1000… olan ve virgülle yazılan sayı türü?","ondalık","ondalık kesir"],["Bir doğru parçasını iki eşit parçaya bölen nokta?","orta nokta"]],
+Ö:[["“Elemanlar” kitabıyla tanınan, geometrinin babası sayılan matematikçi?","öklid","oklid"],["Uzunluk, kütle gibi nicelikleri birimle karşılaştırma işlemi?","ölçme","ölçü"],["Bir şekli döndürmeden ve boyutunu değiştirmeden başka yere kaydırma?","öteleme"],["Her değer için doğru olan eşitlik (a²−b² = (a−b)(a+b) gibi)?","özdeşlik"],["Bir veri kümesinden seçilen küçük temsilci parça?","örneklem","örnek"],["Haritada gerçek uzaklığın küçültülme oranını gösteren değer?","ölçek"]],
+P:[["Çevrenin çapa oranı olan 3,14… sayısı?","pi"],["Kesrin çizginin üstündeki kısmı?","pay"],["Kesrin çizginin altındaki kısmı?","payda"],["Aynı düzlemde hiç kesişmeyen doğrulara ne denir?","paralel"],["Dik üçgendeki ünlü bağıntının sahibi, Samoslu bilgin?","pisagor"],["Çember çizmeye yarayan alet?","pergel"],["Tabanı çokgen, yan yüzleri üçgen olan cisim?","piramit"],["İkinci dereceden fonksiyonun grafiğine ne denir?","parabol"],["Sıfırdan büyük sayılara ne denir?","pozitif"]],
+R:[["0'dan 9'a kadar sayıları yazmaya yarayan simgeler?","rakam"],["İki tam sayının oranı olarak yazılabilen sayılar?","rasyonel","rasyonel sayı"],["180° = π olan açı ölçü birimi?","radyan"],["İntegral kuramıyla tanınan Alman matematikçi?","riemann"],["Sonucu önceden kesin bilinemeyen deney?","rastgele","rasgele","rastgele deney"]],
+S:[["Toplamada etkisiz eleman olan sayı?","sıfır"],["Sonu olmayan, sınırsız büyüklük kavramı?","sonsuz"],["Bir şeklin bir doğruya göre aynadaki görüntüsüyle çakışması?","simetri"],["Taban ve tavanı eş daireler olan cisim?","silindir"],["Değeri hiç değişmeyen büyüklük?","sabit"],["Bir tabloda yatay dizilen elemanlar?","satır"]],
+Ş:[["Kare, üçgen, daire gibi geometrik yapıların genel adı?","şekil"],["Bir önermenin doğru olması için gereken durum?","şart","koşul"],["Bir olayın gerçekleşme olasılığı için günlük dildeki sözcük?","şans"],["Aynı şekli tekrar çizmek için kullanılan kalıp?","şablon"]],
+T:[["2'ye tam bölünemeyen sayılar?","tek","tek sayı"],["Toplama işleminin sonucuna ne denir?","toplam"],["Toplamları 90° olan iki açı birbirinin neyidir?","tümler"],["Doğal sayılarla bunların negatiflerinin ve sıfırın oluşturduğu küme?","tam sayı","tamsayı","tam sayılar"],["Kanıtlanmış matematiksel önerme?","teorem"],["Paralel doğruların kestiği kenarlar arasındaki orantıyı bulan antik Yunan bilgin?","thales","tales"],["Verileri satır ve sütunlara yerleştiren düzen?","tablo"],["Üçgende yüksekliğin indiği kenar ya da piramidin alt yüzü?","taban"]],
+U:[["Bir doğru parçasının ölçüsü?","uzunluk"],["Üç boyutlu cisimlerin içinde bulunduğu sonsuz ortam?","uzay"],["İki nokta arasındaki ölçü?","uzaklık"],["Doğru parçasını sınırlayan noktalardan biri?","uç"]],
+Ü:[["Bir sayının kendisiyle kaç kez çarpıldığını gösteren küçük sayı?","üs"],["Üç kenarlı çokgen?","üçgen"],["x'in üs olarak bulunduğu (2ˣ gibi) fonksiyon türü?","üstel"],["Bir kümenin tüm elemanlarından büyük ya da eşit olan sayı?","üst sınır"]],
+V:[["Hem büyüklüğü hem yönü olan nicelik?","vektör"],["İstatistikte toplanan sayısal bilgilerin tümü?","veri"],["Ondalık sayıların tam kısmını kesirli kısmından ayıran işaret?","virgül"],["Kümeleri iç içe halkalarla gösteren şemanın adı?","venn","venn şeması"],["Verilerin ortalamadan sapmalarının karelerinin ortalaması?","varyans"]],
+Y:[["Merkezden çember üzerindeki bir noktaya olan uzaklık?","yarıçap"],["Yüz üzerinden gösterilen ve % işaretiyle yazılan oran?","yüzde"],["Yalnızca iki kenarı paralel olan dörtgen?","yamuk"],["Çemberin herhangi bir parçası?","yay"],["Bir sayıyı en yakın onluğa ya da yüzlüğe getirme işlemi?","yuvarlama"],["Üçgende bir köşeden karşı kenara inen dikme?","yükseklik"]],
+Z:[["Altı yüzünde 1'den 6'ya nokta bulunan olasılık aracı?","zar"],["Yol = hız × ? formülündeki eksik büyüklük?","zaman"],["Aşil ile kaplumbağa paradoksunu ortaya atan Yunan filozof?","zeno"],["Bileşke fonksiyonun türevinde kullanılan kural?","zincir","zincir kuralı"]]
+};
+/* Seviye etiketleri: her harfin soru listesiyle aynı sırada. 1=ilkokul, 2=ortaokul, 3=lise */
+const LV={A:"12133",B:"12121",C:"21233",Ç:"112121",D:"1111221",E:"322222",F:"33213",G:"1221",H:"2223",I:"213",İ:"112323",K:"111221",L:"33313",M:"2223131",N:"12333",O:"222111",Ö:"212232",P:"211121232",R:"12332",S:"122221",Ş:"1211",T:"11222312",U:"1211",Ü:"2133",V:"31123",Y:"122212",Z:"1133"};
+const LVN=["Karışık","İlkokul","Ortaokul","Lise"];
+let lv=0;
+/* Ek sorular: [seviye, soru, kabul edilen cevaplar...] */
+const ADD={
+A:[[2,"Bir açıyı iki eş açıya bölen ışın?","açıortay"],[3,"Bir fonksiyonun grafiğinin sonsuzda yaklaşıp kesmediği doğru?","asimptot"],[2,"Peş peşe gelen sayılara ne denir?","ardışık"]],
+B:[[3,"(a + b)ⁿ açılımında geçen, “iki terimli” anlamına gelen sözcük?","binom"],[3,"Tanım kümesinin farklı elemanlarını farklı görüntülere götüren fonksiyon?","birebir"],[2,"İki kümenin tüm elemanlarını bir arada alan işlem?","birleşim"],[1,"1 sayısının okunuşu?","bir"]],
+C:[[3,"Bir fonksiyonun grafiğinin ... " ,"cebirsel"]],
+Ç:[[3,"Bir ifadeyi çarpımlar biçiminde yazma işlemi?","çarpanlara ayırma","çarpanlara"],[3,"Üçgenin üç köşesinden geçen çember?","çevrel","çevrel çember"],[2,"Bir denklemi sağlayan değerlerin kümesi?","çözüm kümesi","çözüm"],[1,"Dört işlemden biri: bir sayıdan diğerini eksiltme?","çıkarma"],[1,"Aynı sayının tekrar tekrar toplanmasının kısa yolu olan işlem?","çarpma"]],
+D:[[3,"Kare matrise karşılık gelen bir sayı değeri?","determinant"],[3,"İkinci dereceden denklemin köklerini belirleyen b² − 4ac ifadesi?","diskriminant","delta"],[2,"Terimleri bir kurala göre sıralanan sayı listesi?","dizi"],[2,"Bir şeklin bir noktanın etrafında çevrilmesi?","dönme"],[1,"Sıfır ve sıfırdan büyük tam sayılar?","doğal sayı","doğal"],[1,"Bir saatin 60 eş parçasından biri?","dakika"]],
+E:[[1,"“=” işaretinin okunuşu?","eşittir","eşit"],[3,"a + bi karmaşık sayısının b işareti değiştirilmiş hali?","eşlenik"]],
+G:[[3,"Ardışık terimleri arasındaki oran sabit olan dizi?","geometrik","geometrik dizi"],[3,"Tanım kümesindeki elemanların eşlendiği değerlerin kümesi?","görüntü kümesi","görüntü"],[1,"Kütle birimi olan, kilogramın binde biri?","gram"]],
+H:[[1,"Yedi günlük zaman dilimi?","hafta"],[3,"xy = 1 gibi denklemlerin grafiği olan eğri?","hiperbol"]],
+İ:[[2,"Çokgenin içinde köşelerde oluşan açılar?","iç açı","iç açılar"]],
+K:[[2,"İki kümenin ortak elemanlarından oluşan küme?","kesişim"],[2,"Çemberin iki noktasını birleştiren doğru parçası?","kiriş"],[3,"Sıralamanın önemli olmadığı seçme sayısı?","kombinasyon"],[3,"Polinomu sıfır yapan değer?","kök"],[3,"a² = b² + c² − 2bc·cosA bağıntısı hangi teoremdir?","kosinüs","kosinüs teoremi"],[2,"Bir terimde bilinmeyenin önündeki sabit sayı?","katsayı"],[1,"1000 grama eşit kütle birimi?","kilogram","kilo"]],
+L:[[3,"Doğal logaritmanın simgesi?","ln"],[2,"Grafiği doğru olan birinci dereceden ifadeler için kullanılan yabancı kökenli sözcük?","lineer"]],
+M:[[1,"1 000 000 000 sayısının adı?","milyar"],[3,"Bir fonksiyonun aldığı en büyük değer?","maksimum","maks"],[2,"Bir veri grubundaki en küçük değer?","minimum"]],
+N:[[3,"Bir vektörün uzunluğuna ne denir?","norm"]],
+O:[[2,"Koordinat sisteminin (0, 0) noktası?","orijin"],[3,"Bir deneyin sonuç kümesinin alt kümesi?","olay"],[3,"Birbirine dik anlamına gelen, vektörler için kullanılan sözcük?","ortogonal"]],
+Ö:[[1,"Belirli bir kurala göre devam eden şekil veya sayı dizisi?","örüntü"],[3,"Görüntü kümesi değer kümesine eşit olan fonksiyon?","örten"]],
+P:[[3,"Sıralanışların sayısını veren kavram?","permütasyon"],[2,"Karşılıklı kenarları paralel olan dörtgen?","paralelkenar"],[3,"Katsayıları 1, 2, 1; 1, 3, 3, 1 … olan sayı üçgeni?","pascal","pascal üçgeni"],[3,"Değişkenin kuvvetlerinin toplamı biçimindeki ifade?","polinom"]],
+R:[[3,"Gerçek sayılar için kullanılan ad?","reel","reel sayı"]],
+S:[[3,"Toplam simgesi Σ'nın okunuşu?","sigma"],[3,"Dik üçgende karşı dik kenarın hipotenüse oranı?","sinüs","sin"],[3,"i² = −1 olan i sayısına ne denir? (… birim)","sanal","sanal birim"],[1,"Bir dakikanın 60 eş parçasından biri?","saniye"]],
+Ş:[[3,"Başka bir olay gerçekleştiği bilindiğinde bir olayın olasılığına ne denir? (… olasılık)","şartlı","koşullu"]],
+T:[[3,"Eğimi veren, limitle tanımlanan işlem?","türev"],[3,"Sinüs, kosinüs ve tanjantı inceleyen dal?","trigonometri"],[2,"Bir tam sayının karesi olan sayı? (… kare)","tam kare"],[2,"Çembere yalnızca bir noktada değen doğru?","teğet"]],
+U:[[3,"Bir fonksiyonun en büyük ya da en küçük değerine ne denir? (… değer)","uç değer"]],
+Z:[[2,"+3 ve −3 gibi sıfıra eşit uzaklıktaki sayılara ne denir? (… işaretli sayılar)","zıt","ters"]],
+Y:[[3,"Limiti bir sayı olan diziye ne denir?","yakınsak"],[2,"Bir şeklin bir doğruya göre aynadaki görüntüsünü alma?","yansıma"],[1,"Bir bütünün iki eş parçasından biri?","yarım"],[1,"Bir cismin düz yüzlerinden her biri?","yüz"]]
+};
+delete ADD.C;
+for(const L in ADD)for(const e of ADD[L]){POOL[L].push(e.slice(1));LV[L]+=e[0]}
+const ORDER="ABCÇDEFGHIİKLMNOÖPRSŞTUÜVYZ".split("");
+const norm = s => s.toLocaleLowerCase("tr").replace(/[çğıöşü]/g, m=>({ç:"c",ğ:"g",ı:"i",ö:"o",ş:"s",ü:"u"}[m])).replace(/[^a-z0-9]/g,"");
+const $ = id => ROOT.getElementById(id);
+let SET, N, st, cur, hintOn, mode='rand', nodes=[], over=false;
+function pickSet(r){
+  SET={items:ORDER.map(L=>{
+    const p=POOL[L], tags=LV[L].split("").map(Number);
+    let idx=p.map((_,i)=>i);
+    if(lv){ const best=Math.min(...tags.map(t=>Math.abs(t-lv))); idx=idx.filter(i=>Math.abs(tags[i]-lv)===best); }
+    const q=p[idx[Math.floor(r()*idx.length)]];
+    return [L,q[0],q.slice(1)];
+  })}; N=SET.items.length;
+}
+function start(m){
+  mode=m; over=false;
+  pickSet(m==='daily'?mulberry(hash('hc'+lv+SMx.today())):Math.random);
+  st=SET.items.map(()=>""); cur=0; hintOn=false;
+  $("daily").className=m==='daily'?'on':''; $("rand").className=m==='rand'?'on':'';
+  [0,1,2,3].forEach(i=>$("l"+i).className=i===lv?"on":"");
+  $("sub").textContent = (lv?LVN[lv]+" · ":"") + N + " harf · " + N + " soru — kaçını bileceksin?";
+  $("msg").textContent="";
+  const wheel=$("wheel"); wheel.querySelectorAll(".node").forEach(e=>e.remove());
+  nodes=SET.items.map((it,i)=>{
+    const a=-Math.PI/2+i*2*Math.PI/N, d=document.createElement("div");
+    d.className="node"; d.textContent=it[0];
+    d.style.left=(50+46*Math.cos(a))+"%"; d.style.top=(50+46*Math.sin(a))+"%";
+    wheel.appendChild(d); return d;
+  });
+  render();
+}
+function next(from){ for(let k=1;k<=N;k++){ const j=(from+k)%N; if(st[j]!=="ok") return j; } return -1; }
+function hintText(it){ const w=it[2][0]; return w.split("").map(()=>"_").join(" ")+"  ("+w.length+" harf)"; }
+function render(){
+  nodes.forEach((n,i)=>{ n.className="node"+(st[i]?" "+st[i]:"")+(i===cur&&st[i]!=="ok"?" cur":""); });
+  const done=st.filter(s=>s==="ok").length;
+  $("cnt").textContent=done+" / "+N;
+  const it=SET.items[cur];
+  $("ring").innerHTML=
+  '<div class="big">'+it[0]+'</div><p class="q">'+it[1]+'</p>'+
+  '<div class="hint" id="hint">'+(hintOn?hintText(it):"")+'</div>'+
+  '<input id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Cevabın…">'+
+  '<div class="row"><button class="p" id="go">Cevapla</button><button id="pas">Pas</button><button id="hbtn">İpucu</button><button id="end">Bitir</button></div>';
+  const inp=$("ans");
+  inp.addEventListener("keydown",e=>{ if(e.key==="Enter") check(); });
+  $("go").onclick=check; $("pas").onclick=pass; $("end").onclick=finish;
+  $("hbtn").onclick=()=>{ hintOn=true; $("hint").textContent=hintText(SET.items[cur]); };
+}
+function check(){
+  if(over) return;
+  const inp=$("ans"), v=norm(inp.value);
+  if(!v) return;
+  if(SET.items[cur][2].some(a=>norm(a)===v)){
+    st[cur]="ok"; hintOn=false; $("msg").textContent="Doğru! ✓"; advance();
+  } else {
+    $("msg").textContent="Olmadı, tekrar dene.";
+    inp.classList.remove("shake"); void inp.offsetWidth; inp.classList.add("shake"); inp.select();
+  }
+}
+function pass(){ if(over) return; if(st[cur]!=="ok") st[cur]="pas"; hintOn=false; $("msg").textContent=""; advance(); }
+function advance(){ const n=next(cur); if(n===-1) return finish(); cur=n; render(); const i=$("ans"); if(i) i.focus({preventScroll:true}); }
+function finish(){
+  if(over) return; over=true;
+  nodes.forEach((n,i)=>n.className="node"+(st[i]==="ok"?" ok":""));
+  const done=st.filter(s=>s==="ok").length;
+  $("cnt").textContent=done+" / "+N;
+  $("ring").innerHTML='<div class="end"><h2>'+(done===N?"Hepsini bildin! 🎉":"Bitti!")+'</h2><p class="q">'+N+' harften <b>'+done+'</b> tanesini bildin.</p></div>'+
+  '<div class="row"><button class="p" id="again">Yeni set</button><button id="share">Sonucu kopyala</button></div>';
+  SMx.finish('harf',{daily:mode==='daily',win:done===N});
+  $("again").onclick=()=>start('rand');
+  $("share").onclick=()=>{
+    const sq=st.map(s=>s==="ok"?"🟩":"⬜"), lines=[];
+    for(let i=0;i<sq.length;i+=9) lines.push(sq.slice(i,i+9).join(""));
+    const t="Matematikte "+N+" Harf "+(lv?"("+LVN[lv]+") ":"")+(mode==='daily'?"(günlük) ":"")+done+"/"+N+"\n"+lines.join("\n")+"\n@sonusmazmatematik";
+    try{ navigator.clipboard.writeText(t).then(()=>$("msg").textContent="Kopyalandı."); }catch(e){ $("msg").textContent=t; }
+  };
+}
+$("daily").onclick=()=>start('daily'); $("rand").onclick=()=>start('rand');
+[0,1,2,3].forEach(i=>$("l"+i).onclick=()=>{lv=i;start(mode)});
+SMx.reg('harf',()=>start('daily'));
+start('rand');
+
+
+},kenken:function(ROOT){
+
+const SMx=window.SM||{reg(){},finish(){},today(){return new Date().toLocaleDateString('sv-SE')}};
+function mulberry(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function hash(s){let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
+let R=Math.random, mode='rand', hints=0;
+const $=id=>ROOT.getElementById(id), rnd=n=>Math.floor(R()*n);
+const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+let N=5, sol, cages, own, vals, sel=-1, hist=[], wrong=new Set(), done=false, locked=new Set();
+
+function latin(n){const k=[...Array(n).keys()],r=shuf([...k]),c=shuf([...k]),s=shuf([...k]);return r.flatMap(i=>c.map(j=>s[(i+j)%n]+1))}
+function makeCages(n){
+  const o=Array(n*n).fill(-1), cs=[];
+  for(const i of shuf([...Array(n*n).keys()])){
+    if(o[i]>=0)continue;
+    const id=cs.length, cells=[i]; o[i]=id;
+    const want=[1,2,2,2,3,3,4][rnd(7)];
+    while(cells.length<want){
+      const cand=[];
+      for(const c of cells){const r=Math.floor(c/n),k=c%n; if(r>0)cand.push(c-n); if(r<n-1)cand.push(c+n); if(k>0)cand.push(c-1); if(k<n-1)cand.push(c+1)}
+      const f=cand.filter(x=>o[x]<0); if(!f.length)break;
+      const x=f[rnd(f.length)]; o[x]=id; cells.push(x);
+    }
+    cs.push({cells:cells.sort((a,b)=>a-b)});
+  }
+  return {o,cs};
+}
+function setOp(cg,s){
+  const v=cg.cells.map(i=>s[i]);
+  if(v.length===1){cg.op='';cg.t=v[0];return}
+  if(v.length===2){
+    const a=Math.max(...v),b=Math.min(...v), opts=['+','−','×']; if(a%b===0)opts.push('÷');
+    cg.op=opts[rnd(opts.length)];
+    cg.t={'+':a+b,'−':a-b,'×':a*b,'÷':a/b}[cg.op]; return;
+  }
+  cg.op=['+','×'][rnd(2)];
+  cg.t=cg.op==='+'?v.reduce((x,y)=>x+y,0):v.reduce((x,y)=>x*y,1);
+}
+function cageCheck(cg,vs,full){ // vs: values (0=empty)
+  const f=vs.filter(x=>x>0), all=f.length===vs.length;
+  if(!all&&full)return false;
+  switch(cg.op){
+    case '': return all?vs[0]===cg.t:true;
+    case '+': {const s=f.reduce((a,b)=>a+b,0);return all?s===cg.t:s+(vs.length-f.length)<=cg.t}
+    case '×': {const p=f.reduce((a,b)=>a*b,1);return all?p===cg.t:cg.t%p===0}
+    case '−': return all?Math.abs(vs[0]-vs[1])===cg.t:true;
+    case '÷': return all?Math.max(...vs)/Math.min(...vs)===cg.t:true;
+  }
+}
+function countSolutions(n,cs,o){
+  const g=Array(n*n).fill(0); let cnt=0,nodes=0;
+  function ok(i,v){
+    const r=Math.floor(i/n),c=i%n;
+    for(let k=0;k<c;k++)if(g[r*n+k]===v)return false;
+    for(let k=0;k<r;k++)if(g[k*n+c]===v)return false;
+    const cg=cs[o[i]], vs=cg.cells.map(x=>x===i?v:g[x]);
+    return cageCheck(cg,vs,false);
+  }
+  (function go(i){
+    if(i===n*n){cnt++;return}
+    if(cnt>1||nodes>120000){return}
+    for(let v=1;v<=n;v++){nodes++; if(ok(i,v)){g[i]=v;go(i+1);g[i]=0}}
+  })(0);
+  return nodes>120000?2:cnt;
+}
+function generate(){
+  R=mode==='daily'?mulberry(hash('kk'+N+SMx.today())):Math.random; hints=0;
+  $('daily').className=mode==='daily'?'on':''; $('rand').className=mode==='rand'?'on':''; $('share').style.display='none';
+  for(let t=0;t<80;t++){
+    sol=latin(N); const m=makeCages(N); cages=m.cs; own=m.o;
+    cages.forEach(c=>setOp(c,sol));
+    if(cages.filter(c=>c.cells.length===1).length<Math.ceil(N/2))continue;
+    if(countSolutions(N,cages,own)===1)break;
+  }
+  vals=Array(N*N).fill(0); locked=new Set();
+  cages.forEach(c=>{if(c.cells.length===1){const i=c.cells[0];vals[i]=sol[i];locked.add(i)}});
+  sel=-1; hist=[]; wrong=new Set(); done=false;
+  $('msg').textContent=''; $('msg').className='msg';
+  render();
+}
+function conflicts(){
+  const bad=new Set();
+  for(let i=0;i<N*N;i++){
+    const v=vals[i]; if(!v)continue;
+    const r=Math.floor(i/N),c=i%N;
+    for(let k=0;k<N;k++){
+      if(k!==c&&vals[r*N+k]===v){bad.add(i);bad.add(r*N+k)}
+      if(k!==r&&vals[k*N+c]===v){bad.add(i);bad.add(k*N+c)}
+    }
+  }
+  return bad;
+}
+function render(){
+  const g=$('grid'); g.innerHTML=''; g.style.gridTemplateColumns=`repeat(${N},1fr)`; g.style.gridTemplateRows=`repeat(${N},1fr)`;
+  g.style.setProperty('--fs',(N<=4?2.1:N===5?1.8:1.5)+'rem');
+  const bad=conflicts();
+  for(let i=0;i<N*N;i++){
+    const r=Math.floor(i/N),c=i%N,d=document.createElement('div');
+    d.className='c'+(locked.has(i)?' g':'')+(i===sel?' s':'')+(bad.has(i)?' x':'')+(wrong.has(i)?' w':'');
+    const side=(ok,thick)=>thick?'3px':'1px';
+    const diff=j=>own[j]!==own[i];
+    d.style.borderWidth=[r===0||diff(i-N),c===N-1||diff(i+1),r===N-1||diff(i+N),c===0||diff(i-1)].map(x=>x?'3px':'1px').join(' ');
+    d.style.borderColor=[r===0||diff(i-N),c===N-1||diff(i+1),r===N-1||diff(i+N),c===0||diff(i-1)].map(x=>x?'var(--ink)':'var(--line)').join(' ');
+    const cg=cages[own[i]];
+    if(cg.cells[0]===i&&cg.cells.length>1){const l=document.createElement('span');l.className='lab';l.textContent=cg.t+cg.op;d.appendChild(l)}
+    d.appendChild(document.createTextNode(vals[i]||''));
+    d.onclick=()=>{sel=i;render()};
+    g.appendChild(d);
+  }
+  const pad=$('pad'); pad.innerHTML='';
+  for(let v=1;v<=N;v++){const b=document.createElement('button');b.textContent=v;b.onclick=()=>put(v);pad.appendChild(b)}
+  const e=document.createElement('button');e.textContent='⌫';e.onclick=()=>put(0);pad.appendChild(e);
+  const sz=$('sizes'); sz.innerHTML='';
+  [4,5,6].forEach(n=>{const b=document.createElement('button');b.textContent=n+'×'+n;if(n===N)b.className='on';b.onclick=()=>{N=n;generate()};sz.appendChild(b)});
+  checkWin();
+}
+function put(v){
+  if(sel<0||done||locked.has(sel))return;
+  hist.push(vals.slice()); vals[sel]=v; wrong=new Set(); render();
+}
+function checkWin(){
+  if(done||vals.some(v=>!v)||conflicts().size)return;
+  if(cages.every(cg=>cageCheck(cg,cg.cells.map(i=>vals[i]),true))){
+    done=true; $('msg').textContent='Tebrikler, çözdün! 🎉'; $('msg').className='msg ok';
+    $('share').style.display=''; SMx.finish('kenken',{daily:mode==='daily',win:true});
+  }
+}
+$('undo').onclick=()=>{if(hist.length&&!done){vals=hist.pop();wrong=new Set();render()}};
+$('chk').onclick=()=>{
+  wrong=new Set(); vals.forEach((v,i)=>{if(v&&v!==sol[i])wrong.add(i)});
+  $('msg').className='msg'; $('msg').textContent=done?'':(wrong.size?wrong.size+' hücre yanlış.':'Şimdilik hata yok, devam!');
+  render();
+};
+$('hint').onclick=()=>{
+  if(done)return;
+  let i=sel>=0&&vals[sel]!==sol[sel]?sel:vals.findIndex((v,k)=>v!==sol[k]);
+  if(i<0)return;
+  hist.push(vals.slice()); vals[i]=sol[i]; sel=i; wrong=new Set(); hints++; render();
+};
+$('new').onclick=()=>{mode='rand';generate()};
+$('daily').onclick=()=>{mode='daily';generate()};
+$('rand').onclick=()=>{mode='rand';generate()};
+$('share').onclick=()=>{
+  const t='Kenken '+N+'×'+N+' '+(mode==='daily'?'(günlük) ':'')+'✅ · ipucu: '+hints+'\n@sonusmazmatematik';
+  try{navigator.clipboard.writeText(t).then(()=>$('msg').textContent='Kopyalandı!')}catch(e){$('msg').textContent=t}
+};
+SMx.reg('kenken',()=>{mode='daily';generate()});
+document.addEventListener('keydown',e=>{if(!ROOT.host.offsetParent)return;
+  if(e.key>='1'&&e.key<='9'&&+e.key<=N)put(+e.key);
+  else if(e.key==='Backspace'||e.key==='Delete'||e.key==='0')put(0);
+  else if(sel>=0&&e.key.startsWith('Arrow')){
+    const r=Math.floor(sel/N),c=sel%N;
+    if(e.key==='ArrowUp'&&r>0)sel-=N; if(e.key==='ArrowDown'&&r<N-1)sel+=N;
+    if(e.key==='ArrowLeft'&&c>0)sel--; if(e.key==='ArrowRight'&&c<N-1)sel++;
+    render();
+  }
+});
+generate();
+
+},sayi:function(ROOT){
+
+const SMx=window.SM||{reg(){},finish(){},today(){return new Date().toLocaleDateString('sv-SE')}};
+const $=id=>ROOT.getElementById(id);
+function mulberry(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function hash(s){let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
+const OPS=['+','−','×','÷'];
+let game, items, hist, sel=-1, op=null, best, mode='rand', finished=false;
+
+function shuf(a,r){for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function countOps(n){return n.e?1+countOps(n.e.a)+countOps(n.e.b):0}
+function walk(n,out){if(!n.e)return;walk(n.e.a,out);walk(n.e.b,out);out.push(`${n.e.a.v} ${n.e.o} ${n.e.b.v} = ${n.v}`)}
+function gen(r){
+  for(let tries=0;tries<3000;tries++){
+    const nb=[1,2,2,3][Math.floor(r()*4)];
+    const big=shuf([25,50,75,100],r).slice(0,nb);
+    const small=shuf([1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10],r).slice(0,6-nb);
+    const nums=big.concat(small);
+    let pool=nums.map(v=>({v,e:null})), last=null;
+    const steps=3+Math.floor(r()*3);
+    for(let s=0;s<steps&&pool.length>1;s++){
+      const idx=shuf([...pool.keys()],r);
+      let a=pool[idx[0]],b=pool[idx[1]];
+      if(a.v<b.v)[a,b]=[b,a];
+      const cand=shuf(['+','×','−','÷'],r).filter(o=>o==='+'||(o==='×'&&b.v>1)||(o==='−'&&a.v>b.v)||(o==='÷'&&b.v>1&&a.v%b.v===0));
+      if(!cand.length)continue;
+      const o=cand[0], v=o==='+'?a.v+b.v:o==='×'?a.v*b.v:o==='−'?a.v-b.v:a.v/b.v;
+      last={v,e:{a,b,o}};
+      pool=pool.filter(x=>x!==a&&x!==b);pool.push(last);
+    }
+    if(last&&last.v>100&&last.v<1000&&countOps(last)>=3&&!nums.includes(last.v)){
+      const out=[];walk(last,out);return{nums,target:last.v,solution:out};
+    }
+  }
+}
+function start(m){
+  mode=m;
+  const r=m==='daily'?mulberry(hash(new Date().toLocaleDateString('sv-SE'))):Math.random;
+  game=gen(r); reset();
+  $('daily').className=m==='daily'?'on':''; $('rand').className=m==='rand'?'on':'';
+  $('sol').style.display='none';
+}
+function reset(){
+  items=game.nums.map(v=>({v})); hist=[]; sel=-1; op=null; best=null; finished=false; $('share').style.display='none'; $('fin').style.display='';
+  $('t').textContent=game.target; $('msg').textContent=''; $('msg').className='msg';
+  updBest(); render();
+}
+function updBest(){
+  items.forEach(it=>{const d=Math.abs(it.v-game.target);if(best===null||d<best)best=d});
+}
+function render(){
+  const t=$('tiles'); t.innerHTML='';
+  items.forEach((it,i)=>{
+    const b=document.createElement('button');
+    b.className='tile'+(i===sel?' s':'')+(it.v===game.target?' hit':'');
+    b.textContent=it.v; b.onclick=()=>pick(i,b); t.appendChild(b);
+  });
+  const o=$('ops'); o.innerHTML='';
+  OPS.forEach(s=>{const b=document.createElement('button');b.textContent=s;if(op===s)b.className='on';b.onclick=()=>{if(sel<0)return;op=op===s?null:s;render()};o.appendChild(b)});
+  $('log').innerHTML=hist.map(h=>h.text).join('<br>');
+  if(best===0&&!finished)finish();
+}
+function pick(i,btn){
+  if(finished)return;
+  if(sel<0){sel=i;op=null;render();return}
+  if(i===sel){sel=-1;op=null;render();return}
+  if(!op){sel=i;render();return}
+  let a=items[sel].v,b=items[i].v,v;
+  if(a<b)[a,b]=[b,a];
+  if(op==='+')v=a+b;
+  else if(op==='×')v=a*b;
+  else if(op==='−')v=a-b;
+  else v=a%b===0?a/b:0;
+  if(!(v>0)||(op==='−'&&a===b)){
+    btn.classList.add('shake');
+    $('msg').textContent=op==='÷'?'Bölme tam çıkmıyor.':'Bu işlem geçerli değil.';$('msg').className='msg bad';
+    return;
+  }
+  hist.push({items:items.slice(),text:`${a} ${op} ${b} = ${v}`});
+  const nx=items.filter((_,k)=>k!==sel&&k!==i);
+  nx.push({v});items=nx;sel=-1;op=null;
+  $('msg').textContent='';$('msg').className='msg';
+  updBest();finishMsg();render();
+}
+function finishMsg(){
+  if(best===0)return;
+  const p=best<=5?7:best<=10?5:0;
+  $('msg').textContent=p?`Hedefe ${best} uzaktasın · şimdilik ${p} puan`:`En yakın: hedefe ${best} uzaklık`;
+  $('msg').className='msg';
+}
+$('undo').onclick=()=>{if(!hist.length)return;items=hist.pop().items;sel=-1;op=null;$('msg').textContent='';render()};
+function points(){return best===0?10:best<=5?7:best<=10?5:0}
+function finish(){
+  if(finished)return; finished=true;
+  const p=points();
+  $('msg').textContent=best===0?'Tam isabet! 10 puan 🎉':(p?'Bitti: hedefe '+best+' uzaklık · '+p+' puan':'Bitti: hedefe '+best+' uzaklık · 0 puan');
+  $('msg').className='msg ok';
+  $('fin').style.display='none'; $('share').style.display='';
+  SMx.finish('sayi',{daily:mode==='daily',win:p>0});
+}
+$('fin').onclick=finish;
+$('share').onclick=()=>{
+  const t='Sayı Avı '+(mode==='daily'?'(günlük) ':'')+'hedef '+game.target+' · '+(best===0?'tam isabet 🎯':best+' uzakta')+' · '+points()+' puan\n@sonusmazmatematik';
+  try{navigator.clipboard.writeText(t).then(()=>$('msg').textContent='Kopyalandı!')}catch(e){$('msg').textContent=t}
+};
+$('reset').onclick=reset;
+$('new').onclick=()=>start('rand');
+$('daily').onclick=()=>start('daily');
+$('show').onclick=()=>{const s=$('sol');s.style.display='block';s.innerHTML='<b>Bir çözüm:</b><br>'+game.solution.join('<br>')};
+SMx.reg('sayi',()=>start('daily'));
+start('rand');
+
+},wordle:function(ROOT){
+
+const SMx=window.SM||{reg(){},finish(){},today(){return new Date().toLocaleDateString('sv-SE')}};
+const $=id=>ROOT.getElementById(id);
+function mulberry(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function hash(s){let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
+const L=8,MAX=6, OPS=['+','−','×','÷'];
+
+function evalExpr(s){
+  const t=s.match(/\d+|[+−×÷]/g);
+  if(!t||t.join('')!==s||t.length%2===0)return NaN;
+  for(let i=0;i<t.length;i++){
+    const isNum=/^\d/.test(t[i]);
+    if(isNum!==(i%2===0))return NaN;
+    if(isNum&&t[i].length>1&&t[i][0]==='0')return NaN;
+  }
+  let nums=[+t[0]],ops=[];
+  for(let i=1;i<t.length;i+=2){
+    const o=t[i],n=+t[i+1];
+    if(o==='×')nums.push(nums.pop()*n);
+    else if(o==='÷'){const a=nums.pop();if(n===0||a%n!==0)return NaN;nums.push(a/n)}
+    else{ops.push(o);nums.push(n)}
+  }
+  let v=nums[0];
+  ops.forEach((o,i)=>{v=o==='+'?v+nums[i+1]:v-nums[i+1]});
+  return v;
+}
+function validEq(s){
+  if(s.length!==L)return false;
+  const p=s.split('=');
+  if(p.length!==2||!/^\d+$/.test(p[1]))return false;
+  if(p[1].length>1&&p[1][0]==='0')return false;
+  return evalExpr(p[0])===+p[1];
+}
+function gen(r){
+  for(let k=0;k<20000;k++){
+    const n=1+Math.floor(r()*2)+0, parts=[];
+    const cnt=n+1;
+    for(let i=0;i<cnt;i++){const d=1+Math.floor(r()*3);parts.push(String(Math.floor(r()*Math.pow(10,d))))}
+    let left=parts[0];
+    for(let i=1;i<cnt;i++)left+=OPS[Math.floor(r()*4)]+parts[i];
+    const v=evalExpr(left);
+    if(!Number.isInteger(v)||v<0)continue;
+    const s=left+'='+v;
+    if(s.length===L&&validEq(s))return s;
+  }
+  return '12+35=47';
+}
+
+let ans, rows, cur, over, mode='rand', keyState;
+function start(m){
+  mode=m;
+  const r=m==='daily'?mulberry(hash('mw'+new Date().toLocaleDateString('sv-SE'))):Math.random;
+  ans=gen(r); rows=[]; cur=''; over=false; keyState={};
+  $('msg').textContent=''; $('share').style.display='none'; $('new').style.display='none';
+  $('daily').className=m==='daily'?'on':''; $('rand').className=m==='rand'?'on':'';
+  render();
+}
+function score(g){
+  const res=Array(L).fill('n'), cnt={};
+  for(let i=0;i<L;i++){if(g[i]===ans[i])res[i]='g';else cnt[ans[i]]=(cnt[ans[i]]||0)+1}
+  for(let i=0;i<L;i++){if(res[i]==='g')continue;if(cnt[g[i]]>0){res[i]='y';cnt[g[i]]--}}
+  return res;
+}
+function render(){
+  const b=$('board'); b.innerHTML='';
+  for(let r=0;r<MAX;r++){
+    const row=document.createElement('div'); row.className='r'; row.id='r'+r;
+    const g=rows[r], active=r===rows.length&&!over;
+    const sc=g?score(g):null;
+    for(let c=0;c<L;c++){
+      const t=document.createElement('div');
+      t.className='t'+(sc?' '+sc[c]:'')+(active&&cur[c]?' f':'');
+      t.textContent=g?g[c]:(active?cur[c]||'':'');
+      row.appendChild(t);
+    }
+    b.appendChild(row);
+  }
+  const kb=$('kb'); kb.innerHTML='';
+  [['1','2','3','4','5'],['6','7','8','9','0'],['+','−','×','÷','=']].forEach(ks=>{
+    const d=document.createElement('div'); d.className='kr';
+    ks.forEach(k=>{const e=document.createElement('button');e.className='k'+(keyState[k]?' '+keyState[k]:'');e.textContent=k;e.onclick=()=>type(k);d.appendChild(e)});
+    kb.appendChild(d);
+  });
+  const d=document.createElement('div'); d.className='kr';
+  const en=document.createElement('button');en.className='k w p';en.textContent='Gir';en.onclick=submit;
+  const bk=document.createElement('button');bk.className='k w';bk.textContent='⌫';bk.onclick=()=>{if(!over){cur=cur.slice(0,-1);render()}};
+  d.appendChild(en);d.appendChild(bk);kb.appendChild(d);
+}
+function type(k){if(over||cur.length>=L)return;cur+=k;render()}
+function bad(m){
+  $('msg').textContent=m;
+  const el=$('r'+rows.length); if(el){el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake')}
+}
+function submit(){
+  if(over)return;
+  if(cur.length<L)return bad('8 karakter girmelisin.');
+  if(!cur.includes('='))return bad('Denklemde = işareti olmalı, örnek: 12+35=47');
+  if(cur.split('=').length>2)return bad('Yalnızca bir tane = olabilir.');
+  if(!validEq(cur))return bad('Eşitliğin iki tarafı aynı sonucu vermiyor.');
+  const sc=score(cur), pr={g:3,y:2,n:1};
+  [...cur].forEach((ch,i)=>{if(!keyState[ch]||pr[sc[i]]>pr[keyState[ch]])keyState[ch]=sc[i]});
+  rows.push(cur); const won=cur===ans; cur='';
+  $('msg').textContent='';
+  if(won){over=true;$('msg').textContent=['Müthiş!','Harika!','Çok iyi!','Güzel!','Az kalsın…','Son anda!'][rows.length-1]+' '+rows.length+'/6 🎉'}
+  else if(rows.length>=MAX){over=true;$('msg').textContent='Denklem: '+ans}
+  if(over){$('share').style.display='';$('new').style.display='';SMx.finish('wordle',{daily:mode==='daily',win:won})}
+  render();
+}
+$('share').onclick=()=>{
+  const e={g:'🟩',y:'🟨',n:'⬛'};
+  const lines=rows.map(g=>score(g).map(x=>e[x]).join('')).join('\n');
+  const won=rows[rows.length-1]===ans;
+  const t=`Matematik Wordle ${mode==='daily'?'(günlük) ':''}${won?rows.length:'X'}/6\n${lines}\n@sonusmazmatematik`;
+  try{navigator.clipboard.writeText(t).then(()=>$('msg').textContent='Kopyalandı!')}catch(e){$('msg').textContent=t}
+};
+$('new').onclick=()=>start('rand');
+$('daily').onclick=()=>start('daily');
+$('rand').onclick=()=>start('rand');
+SMx.reg('wordle',()=>start('daily'));
+document.addEventListener('keydown',e=>{if(!ROOT.host.offsetParent)return;
+  const m={'*':'×','/':'÷','-':'−'};
+  let k=m[e.key]||e.key;
+  if(/^[0-9+−×÷=]$/.test(k))type(k);
+  else if(e.key==='Backspace'){if(!over){cur=cur.slice(0,-1);render()}}
+  else if(e.key==='Enter')submit();
+});
+start('rand');
+
+},cark:function(ROOT){
+
+const SMx=window.SM||{reg(){},finish(){},today(){return new Date().toLocaleDateString('sv-SE')}};
+const $=id=>ROOT.getElementById(id), N=24;
+function mulberry(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function hash(s){let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
+const FACT={1:'Çarpma işleminde etkisiz eleman olan sayı?',2:'Çift olan tek asal sayı?',3:'Üçgenin kenar sayısı?',4:'Karenin köşe sayısı?',5:'Beşgenin kenar sayısı?',6:'Küpün yüz sayısı?',7:'Bir haftada kaç gün var?',8:'Küpün köşe sayısı?',10:'0\'dan 9\'a kadar kaç rakam var?',12:'Bir yılda kaç ay var?',13:'1, 1, 2, 3, 5, 8, … dizisinde sıradaki sayı?',24:'Bir günde kaç saat var?'};
+function proc(n,r){
+  const ri=(a,b)=>a+Math.floor(r()*(b-a+1));
+  for(let k=0;k<300;k++){
+    const f=ri(0,4);
+    if(f===0){const a=ri(2,9),b=ri(2,9),c=a*b-n;if(c>=1&&c<=40)return `${a} × ${b} − ${c} = ?`}
+    if(f===1){const c=ri(2,6),s=n*c;if(s>=2){const a=ri(1,s-1);return `(${a} + ${s-a}) ÷ ${c} = ?`}}
+    if(f===2){const a=ri(3,8),c=a*a-n;if(c>=1&&c<=40)return `${a}² − ${c} = ?`}
+    if(f===3){const rt=ri(2,9),c=n-rt;if(c>=1)return `√${rt*rt} + ${c} = ?`}
+    if(f===4){const b=ri(2,5),c=ri(2,5),a=n-b*c;if(a>=1)return `${a} + ${b} × ${c} = ?`}
+  }
+  return `${n+4} − 4 = ?`;
+}
+let lv=0;
+const LVN=['Karışık','İlkokul','Ortaokul','Lise'];
+const BANK={
+1:["0! kaçtır?","log₁₀10 = ?","sin 90° = ?"],
+2:["log₂4 = ?","En küçük asal sayı kaçtır?","x² = 4 ve x > 0 ise x kaçtır?"],
+3:["log₃27 = ?","27'nin küp kökü kaçtır?","x² − 5x + 6 = 0 denkleminin büyük kökü?"],
+4:["log₂16 = ?","Çevresi 14, bir kenarı 3 olan dikdörtgenin diğer kenarı?","4 farklı kitaptan 3 tanesi seçilecek. Kaç farklı seçim vardır?"],
+5:["x² − 3x − 10 = 0 denkleminin pozitif kökü?","Dik kenarları 3 ve 4 olan üçgenin hipotenüsü?","log₂32 = ?"],
+6:["3! = ?","En küçük mükemmel sayı kaçtır?","İlk üç pozitif tam sayının çarpımı?"],
+7:["2³ − 1 = ?","4. asal sayı kaçtır?","Sayı doğrusunda −3 ile 4 arasındaki uzaklık?"],
+8:["log₂256 = ?","Hacmi 512 olan küpün bir ayrıtı kaçtır?","3 elemanlı bir kümenin kaç alt kümesi vardır?"],
+9:["Tek basamaklı en büyük tam kare sayı?","Kenarı 3 olan karenin alanı?"],
+10:["4. üçgensel sayı kaçtır? (1, 3, 6, …)","5 elemanlı bir kümenin 2 elemanlı kaç alt kümesi vardır?"],
+11:["5. asal sayı kaçtır?","7'den sonraki ilk asal sayı?"],
+12:["Bir küpün kaç ayrıtı vardır?","36 ile 48'in EBOB'u?","4 ile 6'nın EKOK'u?"],
+13:["6. asal sayı kaçtır?","Fibonacci dizisinde 7. terim? (1, 1, 2, 3, 5, 8, …)"],
+14:["√196 = ?","Kenarı 7 olan karenin çevresinin yarısı?","2⁴ − 2 = ?"],
+15:["5. üçgensel sayı kaçtır? (1, 3, 6, …)","3 ile 5'in EKOK'u?","Dik kenarları 9 ve 12 olan üçgenin hipotenüsü?"],
+16:["log₂65536 = ?","4 × 4'lük bir tabloda kaç hücre vardır?","√256 = ?"],
+17:["7. asal sayı kaçtır?","Dik kenarları 8 ve 15 olan üçgenin hipotenüsü?"],
+18:["6 ile 9'un EKOK'u?","Altıgenin köşegen sayısının iki katı?"],
+19:["8. asal sayı kaçtır?","20'den küçük en büyük asal sayı?"],
+20:["6 kişiden 3 kişilik bir takım kaç farklı şekilde seçilir?","5! ÷ 6 = ?"],
+21:["6. üçgensel sayı kaçtır? (1, 3, 6, …)","Bir zarın tüm yüzlerindeki nokta sayılarının toplamı?","7 kişiden 2 kişilik takım kaç farklı şekilde seçilir?"],
+22:["π ≈ 22/7 kesrinde pay kaçtır?","Kenarları 6 ve 5 olan dikdörtgenin çevresi?"],
+23:["9. asal sayı kaçtır?","25'ten küçük en büyük asal sayı?"],
+24:["4! = ?","3 ile 8'in EKOK'u?","4 farklı kitap rafa kaç farklı sırayla dizilir?"]
+};
+const MORE={
+1:["En küçük pozitif tam sayı kaçtır?","5⁰ = ?","tan 45° = ?"],
+2:["√4 = ?","Bir karenin kaç köşegeni vardır?","log₁₀100 = ?","2! = ?"],
+3:["√9 = ?","Bir üçgenin kaç köşesi vardır?","3! ÷ 2 = ?","log₂8 = ?"],
+4:["√16 = ?","4! ÷ 6 = ?","Bir dikdörtgenin kaç dik açısı vardır?"],
+5:["√25 = ?","5! ÷ 24 = ?","5 kişilik bir gruptan 1 lider kaç farklı şekilde seçilir?"],
+6:["√36 = ?","C(4,2) = ?","3 kişi bir sıraya kaç farklı şekilde dizilir?"],
+7:["√49 = ?","2, 3, 5, … dizisinde sıradaki asal sayı?","1 + 2 + 4 = ?"],
+8:["√64 = ?","Bir satranç tahtasının bir kenarında kaç kare vardır?","3! + 2 = ?"],
+9:["√81 = ?","Tek basamaklı en büyük sayı kaçtır?"],
+10:["√100 = ?","Onluk sayı sisteminin tabanı kaçtır?","5! ÷ 12 = ?","İki elin parmak sayısı kaçtır?"],
+11:["√121 = ?","Rakamları aynı olan en küçük iki basamaklı sayı?","Bir futbol takımında sahada kaç oyuncu bulunur?"],
+12:["√144 = ?","Bir saatin kadranında kaç rakam vardır?","Bir düzine kaç tanedir?"],
+13:["Bir iskambil destesinde her renkte kaç kart vardır?","Dik kenarları 5 ve 12 olan üçgenin hipotenüsü?","5² − 12 = ?"],
+14:["Bir haftanın iki katı kaç gündür?","3² + 5 = ?"],
+15:["C(6,2) = ?","√225 = ?","1–9 rakamlarıyla yapılan 3×3 sihirli karede her satırın toplamı?"],
+16:["2⁴ = ?","On altılık sayı sisteminin tabanı kaçtır?","Satrançta bir oyuncunun başlangıçtaki taş sayısı kaçtır?"],
+17:["Asal sayılardan 13'ten sonra gelen?","√289 = ?","3² + 8 = ?"],
+18:["EBOB(36, 54) = ?","3² × 2 = ?","√324 = ?"],
+19:["17'den sonra gelen ilk asal sayı?","√361 = ?","4² + 3 = ?"],
+20:["√400 = ?","2² × 5 = ?","İki elin ve iki ayağın parmak sayısı kaçtır?"],
+21:["1 + 2 + 3 + 4 + 5 + 6 = ?","Fibonacci dizisinin 8. terimi? (1, 1, 2, 3, 5, 8, 13, …)"],
+22:["√484 = ?","5² − 3 = ?","Bir futbol maçında sahadaki toplam oyuncu sayısı?"],
+23:["√529 = ?","19'dan sonra gelen ilk asal sayı?","5² − 2 = ?"],
+24:["√576 = ?","2³ × 3 = ?","1 × 2 × 3 × 4 = ?"]
+};
+for(const k in MORE)BANK[k]=BANK[k].concat(MORE[k]);
+function hard(n,r){
+  const ri=(a,b)=>a+Math.floor(r()*(b-a+1)), sup={3:'³',4:'⁴',5:'⁵',6:'⁶'}, T=[[3,4,5],[5,12,13],[6,8,10],[8,15,17],[9,12,15]];
+  for(let k=0;k<400;k++){
+    const f=ri(0,4);
+    if(f===0){const a=ri(2,9),b=ri(2,9),c=ri(2,9),d=ri(2,9);if(a*b-c*d===n)return `${a} × ${b} − ${c} × ${d} = ?`}
+    if(f===1){const a=ri(3,12),b=ri(1,a-1),c=a+b-n;if(c>=1&&c<=15)return `(${a}² − ${b}²) ÷ (${a} − ${b}) − ${c} = ?`}
+    if(f===2){const e=ri(3,6),c=n-Math.pow(2,e);if(c!==0&&Math.abs(c)<=20)return `2${sup[e]} ${c>0?'+':'−'} ${Math.abs(c)} = ?`}
+    if(f===3){const t=T[ri(0,4)],c=n-t[2];if(c!==0&&Math.abs(c)<=15)return `√(${t[0]}² + ${t[1]}²) ${c>0?'+':'−'} ${Math.abs(c)} = ?`}
+    if(f===4){const a=ri(2,9),b=ri(2,9),c=ri(1,5);if(a*b-c*c===n)return `${a} × ${b} − ${c}² = ?`}
+  }
+  return null;
+}
+const ADD2=[
+[9,3,"C(9,1) = ?"],[9,3,"log₂512 = ?"],[9,3,"3! + 3 = ?"],
+[11,3,"log₂2048 = ?"],[11,3,"C(5,2) + 1 = ?"],
+[17,3,"3! + 11 = ?"],[17,3,"C(6,2) + 2 = ?"],
+[18,3,"3! × 3 = ?"],[18,3,"C(9,2) ÷ 2 = ?"],
+[19,3,"C(6,3) − 1 = ?"],[19,3,"4! − 5 = ?"],
+[22,3,"C(7,2) + 1 = ?"],[22,3,"4! − 2 = ?"],
+[23,3,"4! − 1 = ?"],[23,3,"C(7,3) − 12 = ?"],
+[7,3,"log₂128 = ?"],[7,3,"3! + 1 = ?"],[12,3,"log₂4096 = ?"],[12,3,"3! × 2 = ?"],[13,3,"log₂8192 = ?"],[13,3,"4! ÷ 2 + 1 = ?"],[14,3,"C(7,2) − 7 = ?"],[14,3,"log₂16384 = ?"],
+[14,1,"7 + 7 = ?"],[14,1,"20 − 6 = ?"],
+[19,1,"10 + 9 = ?"],[19,1,"20 − 1 = ?"],
+[23,1,"20 + 3 = ?"],[23,1,"30 − 7 = ?"]
+];
+function lvlOf(q){
+  if(/\blog|!|C\(|\bsin\b|\btan\b|alt küme|farklı şekilde|denklem/.test(q))return 3;
+  if(/√|²|³|⁴|⁵|⁰|EKOK|EBOB|asal|hipotenüs|üçgensel|düzine|palindrom|On altılık|ayrıt|mükemmel|iskambil|satranç|Fibonacci|Rakamları aynı|taban/.test(q))return 2;
+  return 1;
+}
+const ST={};
+for(let n=1;n<=N;n++){ST[n]=[];if(FACT[n])ST[n].push([1,FACT[n]]);BANK[n].forEach(q=>ST[n].push([lvlOf(q),q]))}
+ADD2.forEach(([n,l,q])=>ST[n].push([l,q]));
+function ilk(n,r){
+  const ri=(a,b)=>a+Math.floor(r()*(b-a+1));
+  for(let k=0;k<300;k++){
+    const f=ri(0,2);
+    if(f===0){const a=ri(2,9),b=ri(2,9),c=a*b-n;if(c>=1&&c<=40)return `${a} × ${b} − ${c} = ?`}
+    if(f===1){const c=ri(2,6),s=n*c;if(s>=2){const a=ri(1,s-1);return `(${a} + ${s-a}) ÷ ${c} = ?`}}
+    if(f===2){const b=ri(2,5),c=ri(2,5),a=n-b*c;if(a>=1)return `${a} + ${b} × ${c} = ?`}
+  }
+  return `${n+4} − 4 = ?`;
+}
+function mid(n,r){
+  const ri=(a,b)=>a+Math.floor(r()*(b-a+1)), suf={10:"'u",20:"'si",25:"'i",50:"'si"};
+  for(let k=0;k<300;k++){
+    const f=ri(0,3);
+    if(f===0){const a=ri(3,8),c=a*a-n;if(c>=1&&c<=40)return `${a}² − ${c} = ?`}
+    if(f===1){const rt=ri(2,9),c=n-rt;if(c>=1)return `√${rt*rt} + ${c} = ?`}
+    if(f===2){const p=[10,20,25,50][ri(0,3)],m=n*100/p;if(Number.isInteger(m))return `${m} sayısının %${p}${suf[p]} kaçtır?`}
+    if(f===3){const a=ri(2,3),c=a*a*a-n;if(c>=1&&c<=30)return `${a}³ − ${c} = ?`}
+  }
+  return null;
+}
+function pick(n,r){
+  const t=lv||1+Math.floor(r()*3);
+  const g=(t===1?ilk:t===2?mid:hard)(n,r);
+  const pool=ST[n].filter(x=>x[0]===t).map(x=>x[1]);
+  if(g&&(!pool.length||r()<0.5))return g;
+  if(pool.length)return pool[Math.floor(r()*pool.length)];
+  return ST[n].slice().sort((a,b)=>Math.abs(a[0]-t)-Math.abs(b[0]-t))[0][1];
+}
+let qs, order, status, ci, wrong, mode='rand', over;
+function shuf(a,r){for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function start(m){
+  mode=m;
+  const r=m==='daily'?mulberry(hash('mc'+lv+new Date().toLocaleDateString('sv-SE'))):Math.random;
+  qs={};for(let n=1;n<=N;n++)qs[n]=pick(n,r);
+  order=shuf([...Array(N).keys()].map(i=>i+1),r);
+  status={};wrong=0;ci=0;over=false;
+  $('daily').className=m==='daily'?'on':'';$('rand').className=m==='rand'?'on':'';
+  [0,1,2,3].forEach(i=>$('l'+i).className=i===lv?'on':'');
+  $('share').style.display='none';$('stat').textContent='';$('stat').className='stat';
+  build();render();
+}
+function build(){
+  const w=$('wheel');w.querySelectorAll('.node').forEach(e=>e.remove());
+  for(let n=1;n<=N;n++){
+    const a=-Math.PI/2+(n-1)*2*Math.PI/N,b=document.createElement('button');
+    b.className='node';b.id='n'+n;b.textContent=n;
+    b.style.left=(50+46*Math.cos(a))+'%';b.style.top=(50+46*Math.sin(a))+'%';
+    b.onclick=()=>tap(n);w.appendChild(b);
+  }
+}
+function render(){
+  for(let n=1;n<=N;n++)$('n'+n).className='node'+(status[n]?' ok':'');
+  const done=Object.keys(status).length;
+  if(done===N){finish();return}
+  const ans=order[ci];
+  $('ring').innerHTML=`<div class="lab">Soru ${done+1} / ${N}</div><p class="q">${qs[ans]}</p><div class="lab">Doğru ${done} · Yanlış ${wrong}</div>`;
+}
+function tap(n){
+  if(over||status[n])return;
+  const ans=order[ci];
+  if(n===ans){
+    status[n]=1;$('stat').textContent='Doğru! ✓';$('stat').className='stat ok';
+    advance();
+  }else{
+    wrong++;const el=$('n'+n);el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake');
+    $('stat').textContent='Olmadı, tekrar dene.';$('stat').className='stat bad';
+    const ring=$('ring').querySelector('.lab:last-child');if(ring)ring.textContent=`Doğru ${Object.keys(status).length} · Yanlış ${wrong}`;
+  }
+}
+function advance(){
+  for(let k=1;k<=N;k++){const j=(ci+k)%N;if(!status[order[j]]){ci=j;break}}
+  render();
+}
+$('pass').onclick=()=>{if(over)return;$('stat').textContent='';advance()};
+function finish(){
+  over=true;
+  $('ring').innerHTML=`<div class="q">${wrong===0?'Kusursuz! 🎉':'Bitti! 🎉'}</div><div class="lab">${N} sorunun hepsini buldun.<br>Yanlış dokunuş: ${wrong}</div>`;
+  $('share').style.display='';$('stat').textContent='';
+SMx.finish('cark',{daily:mode==='daily',win:true});
+}
+$('share').onclick=()=>{
+  const t=`Matematik Çarkı ${lv?'('+LVN[lv]+') ':''}${mode==='daily'?'(günlük) ':''}${N}/${N} · yanlış: ${wrong}\n@sonusmazmatematik`;
+  try{navigator.clipboard.writeText(t).then(()=>{$('stat').textContent='Kopyalandı!';$('stat').className='stat ok'})}catch(e){$('stat').textContent=t}
+};
+$('new').onclick=()=>start('rand');
+$('daily').onclick=()=>start('daily');
+$('rand').onclick=()=>start('rand');
+[0,1,2,3].forEach(i=>$('l'+i).onclick=()=>{lv=i;start(mode)});
+SMx.reg('cark',()=>start('daily'));
+start('rand');
+
+},cengel:function(ROOT){
+
+
+const SMx=window.SM||{reg(){},finish(){},today(){return new Date().toLocaleDateString('sv-SE')}};
+function mulberry(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function hash(s){let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
+/* ===== KELİME HAVUZU: [KELİME, ipucu] — büyük harf, boşluksuz. Yeni kelime eklemek için satır ekle. ===== */
+const BANK=[
+["AÇI","İki ışının ortak başlangıç noktasında oluşturduğu şekil"],["ALAN","Bir yüzeyin kapladığı yerin ölçüsü"],["ASAL","Yalnızca 1'e ve kendisine bölünen sayı"],["ABAK","Eski çağlardan kalma sayma aracı"],["ARİTMETİK","Ardışık terimleri arasındaki fark sabit olan dizi"],
+["BÖLÜM","Bölme işleminin sonucu"],["BÖLEN","Bir sayıyı tam bölen sayı"],["BASAMAK","Birler, onlar, yüzler gibi yerler"],["BASİT","Payı paydasından küçük kesir"],["BİLEŞİK","Payı paydasından büyük kesir"],
+["CEBİR","Bilinmeyenli ifadeleri inceleyen dal"],["CETVEL","Doğru çizme ve ölçme aleti"],["CİSİM","Küp ve küre gibi üç boyutlu şekil"],
+["ÇEVRE","Şeklin dış sınırının uzunluğu"],["ÇEMBER","Merkeze eşit uzaklıktaki noktaların eğrisi"],["ÇAP","Merkezden geçen kiriş"],["ÇARPIM","Çarpma işleminin sonucu"],["ÇARPAN","Çarpılan sayılardan her biri"],["ÇOKGEN","Kapalı, çok kenarlı şekil"],["ÇEYREK","Bir bütünün dörtte biri"],
+["DAİRE","Çemberin iç bölgesi"],["DERECE","Açı ölçü birimi"],["DENKLEM","İçinde bilinmeyen bulunan eşitlik"],["DİK","90° olan açı"],["DOĞRU","İki yönde sonsuza giden çizgi"],["DÖRTGEN","Dört kenarlı çokgen"],["DİKDÖRTGEN","Dört açısı dik olan dörtgen"],
+["EBOB","En büyük ortak bölenin kısaltması"],["EKOK","En küçük ortak katın kısaltması"],["EKSEN","Simetri doğrusu"],["ELEMAN","Kümeyi oluşturan her nesne"],["EULER","2,718… sayısının adını aldığı bilgin"],["EŞKENAR","Üç kenarı eşit üçgen"],
+["FARK","Çıkarma işleminin sonucu"],["FONKSİYON","f(x) ile gösterilen eşleme"],["FAKTÖRİYEL","n! ile gösterilen çarpım"],
+["GRAFİK","Fonksiyonun koordinat düzlemindeki çizimi"],["GEOMETRİ","Şekilleri inceleyen matematik dalı"],["GÖNYE","Dik açı çizmeye yarayan alet"],["GAUSS","1'den 100'e toplamıyla ünlü Alman matematikçi"],
+["HACİM","Bir cismin kapladığı yer"],["HİPOTENÜS","Dik açının karşısındaki kenar"],["HİPOTEZ","Sınanmak üzere ileri sürülen önerme"],
+["IŞIN","Başlangıcı olan yarım doğru"],["IZGARA","Kareli ağ"],["IRAKSAK","Limiti olmayan dizi"],
+["İKİLİ","0 ve 1 ile yazılan sistem"],["İŞLEM","Toplama, çıkarma, çarpma, bölme"],["İKİZKENAR","İki kenarı eşit üçgen"],["İNTEGRAL","Eğri altındaki alanı bulan kavram"],["İSTATİSTİK","Veriyi yorumlayan matematik dalı"],
+["KARE","Dört kenarı eşit dik dörtgen"],["KÜP","Altı kare yüzlü cisim"],["KESİR","Bütünün parçalarını gösteren sayı"],["KÜME","Nesnelerin topluluğu"],["KÖŞEGEN","Karşılıklı köşeleri birleştiren doğru parçası"],["KENAR","Çokgeni çevreleyen doğru parçası"],["KAREKÖK","Kendisiyle çarpılınca sayıyı veren sayı"],
+["LİMİT","Yaklaşılan değer"],["LOGARİTMA","Üstel fonksiyonun tersi"],["LİTRE","Hacim birimi"],
+["MOD","Veride en çok tekrar eden değer"],["MEDYAN","Sıralı verinin ortadaki değeri"],["MİLYON","Bin kere bin"],["MATRİS","Satır ve sütunlu sayı tablosu"],["METRE","Temel uzunluk birimi"],["MUTLAK","Sayının sıfıra uzaklığı: … değer"],
+["NOKTA","Boyutu olmayan en küçük geometrik varlık"],["NEGATİF","Sıfırdan küçük"],["NEWTON","Principia'nın yazarı bilgin"],["NİCEL","Sayılarla ifade edilen"],
+["ORAN","İki büyüklüğün bölümü"],["ORANTI","İki oranın eşitliği"],["OLASILIK","Bir olayın gerçekleşme ihtimali"],["ORTALAMA","Toplamın adede bölümü"],["ONDALIK","Virgüllü kesir türü"],
+["ÖKLİD","Geometrinin babası"],["ÖLÇEK","Haritadaki küçültme oranı"],["ÖTELEME","Şekli kaydırma dönüşümü"],["ÖZDEŞLİK","Her değer için doğru olan eşitlik"],
+["PAY","Kesrin üstündeki sayı"],["PAYDA","Kesrin altındaki sayı"],["PARALEL","Hiç kesişmeyen doğrular"],["PERGEL","Çember çizme aleti"],["PİSAGOR","Dik üçgen bağıntısının sahibi"],["PRİZMA","Tabanı ve tavanı eş çokgen olan cisim"],["PİRAMİT","Yüzleri üçgen olan sivri cisim"],["PARABOL","İkinci derece fonksiyonun grafiği"],["POZİTİF","Sıfırdan büyük"],["PI","Çevrenin çapa oranı"],
+["RAKAM","0'dan 9'a kadar simgeler"],["RASYONEL","Kesirle yazılabilen sayı"],["RADYAN","Açı ölçü birimi"],
+["SIFIR","Toplamada etkisiz eleman"],["SONSUZ","Sınırı olmayan"],["SİMETRİ","Ayna görüntüsü eşleşmesi"],["SİLİNDİR","Tabanı daire olan boru biçimli cisim"],["SABİT","Değişmeyen değer"],["SATIR","Tabloda yatay dizi"],["SÜTUN","Tabloda dikey dizi"],["SAYI","Miktar bildiren kavram"],
+["ŞEKİL","Geometrik yapı"],["ŞABLON","Aynı şekli çizmek için kalıp"],
+["TEK","2'ye bölünemeyen sayı"],["TOPLAM","Toplama işleminin sonucu"],["TÜMLER","Toplamı 90° olan açılar"],["TEOREM","Kanıtlanmış önerme"],["TABAN","Üslü sayıda alttaki sayı"],["TABLO","Satır ve sütunlardan oluşan düzen"],["TOPLAMA","Sayıları birleştirme işlemi"],
+["UZUNLUK","Doğru parçasının ölçüsü"],["UZAY","Üç boyutlu ortam"],["UZAKLIK","İki nokta arasındaki ölçü"],
+["ÜS","Kuvveti gösteren küçük sayı"],["ÜÇGEN","Üç kenarlı çokgen"],["ÜSTEL","Değişkeni üste yazılan fonksiyon"],
+["VEKTÖR","Yönü ve büyüklüğü olan nicelik"],["VERİ","İstatistikte toplanan bilgi"],["VİRGÜL","Ondalık ayırıcı işaret"],["VARYANS","Sapmaların karelerinin ortalaması"],["VENN","Küme şemasının adı"],
+["YÜZDE","Yüz üzerinden oran"],["YARIÇAP","Merkezden çembere olan uzaklık"],["YAMUK","İki kenarı paralel dörtgen"],["YAY","Çemberin bir parçası"],["YÜKSEKLİK","Köşeden karşı kenara inen dikme"],["YUVARLAMA","En yakın onluğa getirme işlemi"],
+["ZAR","1'den 6'ya noktalı olasılık küpü"],["ZAMAN","Yol = hız × …"],["ZİNCİR","Bileşke türev kuralının adı"]
+];
+const $=id=>ROOT.getElementById(id);
+const ROWS=["ERTYUIOPĞÜ","ASDFGHJKLŞİ","ZCVBNMÖÇ"];
+const nz=c=>c==='İ'?'I':c;
+const S=17;
+function shuf(a,r){for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function genCW(r){
+  let last=null;
+  for(let att=0;att<150;att++){
+    const grid=Array.from({length:S},()=>Array(S).fill(null)), placed=[], pool=shuf(BANK.slice(),r);
+    const inb=(y,x)=>y>=0&&x>=0&&y<S&&x<S;
+    const fits=(w,y0,x0,dir)=>{
+      const dy=dir?1:0, dx=dir?0:1, L=w.length;
+      if(y0<0||x0<0||y0+dy*(L-1)>=S||x0+dx*(L-1)>=S)return -1;
+      if(inb(y0-dy,x0-dx)&&grid[y0-dy][x0-dx])return -1;
+      if(inb(y0+dy*L,x0+dx*L)&&grid[y0+dy*L][x0+dx*L])return -1;
+      let cross=0;
+      for(let i=0;i<L;i++){
+        const y=y0+dy*i,x=x0+dx*i,c=grid[y][x];
+        if(c){ if(c.ch!==w[i])return -1; if(dir?c.v:c.h)return -1; cross++; }
+        else{
+          if(inb(y-dx,x-dy)&&grid[y-dx][x-dy])return -1;
+          if(inb(y+dx,x+dy)&&grid[y+dx][x+dy])return -1;
+        }
+      }
+      return cross;
+    };
+    const put=(wc,y0,x0,dir)=>{
+      const dy=dir?1:0, dx=dir?0:1;
+      for(let i=0;i<wc[0].length;i++){
+        const y=y0+dy*i,x=x0+dx*i; if(!grid[y][x])grid[y][x]={ch:wc[0][i],h:false,v:false};
+        if(dir)grid[y][x].v=true; else grid[y][x].h=true;
+      }
+      placed.push({w:wc[0],clue:wc[1],r:y0,c:x0,dir});
+    };
+    const fi=pool.findIndex(x=>x[0].length>=7); const first=pool.splice(fi<0?0:fi,1)[0];
+    put(first,Math.floor(S/2),Math.floor((S-first[0].length)/2),0);
+    for(const wc of pool){
+      if(placed.length>=15)break;
+      const w=wc[0], cands=[]; let best=0;
+      for(let y=0;y<S;y++)for(let x=0;x<S;x++){
+        const c=grid[y][x]; if(!c)continue;
+        for(let i=0;i<w.length;i++){
+          if(w[i]!==c.ch)continue;
+          for(const dir of [0,1]){
+            const y0=y-(dir?i:0), x0=x-(dir?0:i), k=fits(w,y0,x0,dir);
+            if(k>=1){ if(k>best)best=k; cands.push([y0,x0,dir,k]); }
+          }
+        }
+      }
+      const top=cands.filter(c=>c[3]>=Math.max(1,best-(r()<0.5?1:0)));
+      if(top.length){ const c=top[Math.floor(r()*top.length)]; put(wc,c[0],c[1],c[2]); }
+    }
+    last={grid,placed};
+    if(placed.length>=12)return finalize(grid,placed);
+  }
+  return finalize(last.grid,last.placed);
+}
+function finalize(grid,placed){
+  let y0=S,y1=-1,x0=S,x1=-1;
+  grid.forEach((row,y)=>row.forEach((c,x)=>{if(c){y0=Math.min(y0,y);y1=Math.max(y1,y);x0=Math.min(x0,x);x1=Math.max(x1,x)}}));
+  const H=y1-y0+1, W=x1-x0+1, cells=Array(H*W).fill(null);
+  grid.forEach((row,y)=>row.forEach((c,x)=>{if(c)cells[(y-y0)*W+(x-x0)]={ch:c.ch,num:0,a:-1,d:-1}}));
+  const words=placed.map(p=>({w:p.w,clue:p.clue,dir:p.dir,num:0,cells:[...Array(p.w.length).keys()].map(i=>(p.r-y0+(p.dir?i:0))*W+(p.c-x0+(p.dir?0:i)))}));
+  words.forEach((wd,i)=>wd.cells.forEach(ci=>{cells[ci][wd.dir?'d':'a']=i}));
+  let n=0;
+  for(let i=0;i<H*W;i++){
+    const c=cells[i]; if(!c)continue;
+    const sa=c.a>=0&&words[c.a].cells[0]===i, sd=c.d>=0&&words[c.d].cells[0]===i;
+    if(sa||sd){c.num=++n; if(sa)words[c.a].num=n; if(sd)words[c.d].num=n}
+  }
+  return {W,H,cells,words};
+}
+let P, ent, sel, dirSel, wrong, hints, over, mode='rand';
+function start(m){
+  mode=m; over=false; hints=0; wrong=new Set(); dirSel=0;
+  P=genCW(m==='daily'?mulberry(hash('cw'+SMx.today())):Math.random);
+  ent=Array(P.W*P.H).fill(''); sel=P.words[0].cells[0]; dirSel=P.words[0].dir;
+  $('daily').className=m==='daily'?'on':''; $('rand').className=m==='rand'?'on':'';
+  $('msg').textContent=''; $('msg').className='msg'; $('share').style.display='none';
+  buildLists(); render();
+}
+function curWord(){const c=P.cells[sel];let wi=dirSel?c.d:c.a;if(wi<0){dirSel=1-dirSel;wi=dirSel?c.d:c.a}return wi}
+function buildLists(){
+  [['la',0],['ld',1]].forEach(([id,dir])=>{
+    const ol=$(id); ol.innerHTML='';
+    P.words.map((w,i)=>[w,i]).filter(x=>x[0].dir===dir).sort((a,b)=>a[0].num-b[0].num).forEach(([w,i])=>{
+      const li=document.createElement('li'); li.id='cl'+i;
+      li.innerHTML='<b>'+w.num+'</b> '+w.clue+' <i>('+w.w.length+')</i>';
+      li.onclick=()=>{ if(over)return; const e=w.cells.find(ci=>!ent[ci]); sel=e!==undefined?e:w.cells[0]; dirSel=w.dir; render() };
+      ol.appendChild(li);
+    });
+  });
+}
+function render(){
+  const g=$('grid'); g.innerHTML='';
+  g.style.gridTemplateColumns='repeat('+P.W+',1fr)'; g.style.gridTemplateRows='repeat('+P.H+',1fr)';
+  g.style.aspectRatio=P.W+' / '+P.H; g.style.setProperty('--k',(52/P.W).toFixed(2));
+  const wi=curWord(), cw=new Set(P.words[wi].cells);
+  P.cells.forEach((c,i)=>{
+    const d=document.createElement('div');
+    if(!c){d.className='c b';g.appendChild(d);return}
+    d.className='c'+(cw.has(i)?' w':'')+(i===sel?' s':'')+(wrong.has(i)?' x':'');
+    if(c.num){const n=document.createElement('span');n.className='n';n.textContent=c.num;d.appendChild(n)}
+    d.appendChild(document.createTextNode(ent[i]||''));
+    d.onclick=()=>{ if(over)return; if(i===sel){const o=dirSel?c.a:c.d; if(o>=0)dirSel=1-dirSel} else {sel=i} render() };
+    g.appendChild(d);
+  });
+  const w=P.words[wi];
+  $('clue').innerHTML='<b>'+w.num+' '+(w.dir?'Dikey':'Yatay')+'</b> · '+w.clue+' <i>('+w.w.length+' harf)</i>';
+  P.words.forEach((x,i)=>{const li=$('cl'+i); if(li)li.className=i===wi?'on':''});
+  const kb=$('kb'); kb.innerHTML='';
+  ROWS.forEach((row,ri)=>{
+    const r=document.createElement('div'); r.className='kr';
+    [...row].forEach(ch=>{const b=document.createElement('button');b.className='k';b.textContent=ch;b.onclick=()=>type(ch);r.appendChild(b)});
+    if(ri===2){const b=document.createElement('button');b.className='k w';b.textContent='⌫';b.onclick=back;r.appendChild(b)}
+    kb.appendChild(r);
+  });
+}
+function type(ch){
+  if(over)return; ent[sel]=ch; wrong.delete(sel);
+  const wd=P.words[curWord()], k=wd.cells.indexOf(sel);
+  if(k<wd.cells.length-1)sel=wd.cells[k+1];
+  render(); checkWin();
+}
+function back(){
+  if(over)return;
+  if(ent[sel]){ent[sel]='';wrong.delete(sel)}
+  else{const wd=P.words[curWord()],k=wd.cells.indexOf(sel); if(k>0){sel=wd.cells[k-1];ent[sel]='';wrong.delete(sel)}}
+  render();
+}
+function checkWin(){
+  if(over)return;
+  if(P.cells.every((c,i)=>!c||(ent[i]&&nz(ent[i])===nz(c.ch)))){
+    over=true; $('msg').textContent='Tebrikler, bulmacayı çözdün! 🎉'; $('msg').className='msg ok'; $('share').style.display='';
+    SMx.finish('cengel',{daily:mode==='daily',win:true});
+  }
+}
+$('chk').onclick=()=>{
+  if(over)return; wrong=new Set(); P.cells.forEach((c,i)=>{if(c&&ent[i]&&nz(ent[i])!==nz(c.ch))wrong.add(i)});
+  const empty=P.cells.filter((c,i)=>c&&!ent[i]).length;
+  $('msg').className='msg'; $('msg').textContent=wrong.size?wrong.size+' harf yanlış.':(empty?'Şimdilik hata yok, '+empty+' kutu boş.':'');
+  render();
+};
+$('hint').onclick=()=>{
+  if(over)return;
+  let i=sel; if(ent[i]&&nz(ent[i])===nz(P.cells[i].ch)){i=P.cells.findIndex((c,k)=>c&&nz(ent[k]||'')!==nz(c.ch))}
+  if(i<0)return; ent[i]=P.cells[i].ch; sel=i; hints++; wrong.delete(i); render(); checkWin();
+};
+$('new').onclick=()=>start('rand'); $('daily').onclick=()=>start('daily'); $('rand').onclick=()=>start('rand');
+$('share').onclick=()=>{
+  const t='Çengel Bulmaca '+(mode==='daily'?'(günlük) ':'')+'✅ · ipucu: '+hints+'\n@sonusmazmatematik';
+  try{navigator.clipboard.writeText(t).then(()=>$('msg').textContent='Kopyalandı!')}catch(e){$('msg').textContent=t}
+};
+document.addEventListener('keydown',e=>{if(!ROOT.host.offsetParent)return;
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
+  if(e.key==='Backspace'){back();return}
+  if(e.key.length===1){const u=e.key.toLocaleUpperCase('tr'); if(ROWS.join('').includes(u))type(u)}
+});
+SMx.reg('cengel',()=>start('daily'));
+start('rand');
+
+
+}
+};
+const G=['harf','kenken','sayi','wordle','cark','cengel'];
+const keys=['bugun'].concat(G);
+let resetArm=false;
+function renderHome(){
+  const s=SM.get(), t=SM.today(), d=(s.days||{})[t]||{daily:[]}, n=SM.streak(), done=G.filter(k=>d.daily.includes(k)).length;
+  let h='<div class="card streak"><div class="big">🔥 '+n+'</div><div class="lab">günlük seri</div><div class="lab" style="margin-top:6px">Bugün '+done+' / '+G.length+' günlük oyun tamamlandı</div></div>';
+  h+='<div class="card"><h2>Bugünün oyunları</h2>';
+  G.forEach(k=>{const ok=d.daily.includes(k);
+    h+='<div class="dg"><span>'+NAMES[k][0]+'</span><span class="nm">'+NAMES[k][1]+'</span>'+(ok?'<span class="st">✓ Tamam</span>':'<button class="hb p" data-k="'+k+'">Oyna</button>')+'</div>';});
+  h+='</div><div class="card"><h2>İstatistikler</h2><div class="tbl"><span class="h">Oyun</span><span class="h n">Oynanan</span><span class="h n">Başarılı</span>';
+  let tp=0,tw=0;
+  G.forEach(k=>{const g=(s.games||{})[k]||{p:0,w:0};tp+=g.p;tw+=g.w;h+='<span>'+NAMES[k][0]+' '+NAMES[k][1]+'</span><span class="n">'+g.p+'</span><span class="n">'+g.w+'</span>'});
+  h+='<span><b>Toplam</b></span><span class="n"><b>'+tp+'</b></span><span class="n"><b>'+tw+'</b></span></div></div>';
+  h+='<div class="row2"><button class="hb p" id="hshare">Özetimi kopyala</button><button class="hb" id="hreset">'+(resetArm?'Emin misin? Tekrar dokun':'İstatistikleri sıfırla')+'</button></div><div id="hmsg" class="lab" style="text-align:center;color:var(--mute);margin-top:8px;font-size:.85rem"></div>';
+  const el=document.getElementById('g-bugun'); el.innerHTML='<div class="home">'+h+'</div>';
+  el.querySelectorAll('button[data-k]').forEach(b=>b.onclick=()=>SM.open(b.dataset.k,'daily'));
+  el.querySelector('#hshare').onclick=()=>{
+    const txt='Sonuşmaz Matematik · '+t+'\n🔥 '+n+' günlük seri\n'+G.map(k=>NAMES[k][0]+(d.daily.includes(k)?'✅':'⬜')).join(' ')+'\n@sonusmazmatematik';
+    try{navigator.clipboard.writeText(txt).then(()=>{el.querySelector('#hmsg').textContent='Kopyalandı!'})}catch(e){el.querySelector('#hmsg').textContent=txt}
+  };
+  el.querySelector('#hreset').onclick=()=>{ if(!resetArm){resetArm=true;renderHome();return} resetArm=false; SM.save({}); renderHome(); };
+}
+G.forEach(k=>{
+  const host=document.getElementById('g-'+k), root=host.attachShadow({mode:'open'});
+  root.appendChild(document.getElementById('tpl-'+k).content.cloneNode(true));
+  try{GAMES[k](root)}catch(e){console.error(k,e)}
+});
+function show(){
+  let k=(location.hash||'').slice(1); if(!keys.includes(k))k=keys[0];
+  keys.forEach(x=>{document.getElementById('g-'+x).hidden=x!==k});
+  document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.k===k));
+  if(k==='bugun'){resetArm=false;renderHome()}
+  const on=document.querySelector('#nav a.on'); if(on&&on.scrollIntoView)on.scrollIntoView({inline:'center',block:'nearest'});
+}
+addEventListener('hashchange',show);
+addEventListener('sm-update',()=>{if((location.hash||'#bugun')==='#bugun'||!location.hash)renderHome()});
+show();
+</script>
+</body>
+</html>
